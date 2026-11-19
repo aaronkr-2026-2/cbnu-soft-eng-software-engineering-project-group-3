@@ -345,3 +345,11 @@ Headless browsers cannot reproduce trackpad elastic scrolling, so the visual res
 | `npm run check:docs`, `npm run format:check`, `npx eslint scripts --max-warnings 0` (after writing reports) | Passed: links resolve across 51 Markdown files (now including `audit/`); formatting and lint clean. |
 
 Audit tools ran from a temporary directory; `package.json`, the lockfile and `node_modules` are unchanged. No paid translation request was sent.
+
+## 2026-11-19 — Audit reports rewritten for readability
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run check:docs`, `git diff --check` | Passed: local links resolve across 51 Markdown files; no whitespace errors. |
+
+Documentation-only change to `audit/*.md`. No application code changed, so app checks were not re-run; the 2026-11-19 audit section above holds the current verification.

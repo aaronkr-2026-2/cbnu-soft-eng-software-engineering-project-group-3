@@ -1,212 +1,223 @@
 # Accessibility Audit — 2026-11-19
 
-Audited commit: `2e8e68b` (`main`). The live site at `https://srt-translator-tawny.vercel.app` was serving the same build (`index-DDkVLAsC.js`, `index-DVWSKWLJ.css`) during the audit.
+*Can everyone use SRT Translator, whether they rely on a keyboard, a screen reader, voice control or dark mode? Mostly yes. This report shows where it falls short and how to fix it.*
 
-Standard: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) Level A and AA, plus axe-core best-practice rules. The product requirement in `docs/requirements/PRODUCT_REQUIREMENTS.md` §6 already asks for "keyboard access, visible focus, non-color status, theme contrast and reduced-motion behavior". Several findings below are gaps against that requirement.
+Commit `2e8e68b` · the live site served the same build · benchmark: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) Level AA
 
-## Result
+## The short version
 
-The app has a good structure. It sets the page language, uses real landmarks and headings, and labels its controls. Errors are announced, reduced motion is honoured, and the layout reflows to 320 px without horizontal scrolling. Lighthouse scores accessibility at **96/100** on both mobile and desktop.
+**The app has a good foundation, but it does not pass WCAG 2.2 AA yet.**
 
-It still **does not meet WCAG 2.2 AA**. The two largest problems are colour:
+Much is already right. The page has real headings and landmarks, every control has a label, errors are announced, reduced motion is respected, and nothing scrolls sideways even on a 320 px phone. Lighthouse scores it **96/100**.
 
-- In dark mode the keyboard focus ring is almost invisible.
-- Several text colours inherited from Ant Design defaults fail the 4.5:1 contrast minimum.
+Three problems matter most:
 
-Translated subtitles are also not marked with their language, so screen readers read Mongolian or Spanish text with an English voice.
+1. **In dark mode, keyboard users can't see where they are.** The focus ring is almost the same colour as the background.
+2. **Some text is too faint to read comfortably.** Ant Design's default greys, blues and reds were never adjusted for this theme.
+3. **Screen readers pronounce translations as if they were English.** Translated text isn't tagged with its language.
 
-| Severity | Count | IDs |
-| --- | --- | --- |
-| High | 3 | A11Y-01, A11Y-02, A11Y-03 |
-| Medium | 5 | A11Y-04 – A11Y-08 |
-| Low | 3 | A11Y-09 – A11Y-11 |
-| Info | 3 | A11Y-12 – A11Y-14 |
+The first two are mostly fixed in one file (`theme.ts`), and the third needs one attribute. The project's own requirements already ask for "keyboard access, visible focus, non-color status, theme contrast and reduced-motion behavior", so these fixes close gaps against the project's own rules.
 
-Severity scale: **High** means a WCAG AA failure that blocks or seriously degrades a core task for a group of users. **Medium** is an A/AA failure with a workaround, or a serious usability barrier. **Low** is an AAA-level gap or a best practice. **Info** is an observation with no required change.
+## At a glance
 
-## Method
+| | ID | What's wrong | Where the fix goes |
+| --- | --- | --- | --- |
+| 🔴 | A11Y-01 | Dark-mode focus ring is nearly invisible | Theme tokens + one CSS rule |
+| 🔴 | A11Y-02 | Placeholders, hints, some links and the Cancel button are too faint | Theme tokens |
+| 🔴 | A11Y-03 | Translations aren't tagged with their language | One `lang` attribute in `CueRow` |
+| 🟠 | A11Y-04 | The logo button's hidden name doesn't match its visible text | One `aria-label` |
+| 🟠 | A11Y-05 | The progress bar has no name | One `aria-label` |
+| 🟠 | A11Y-06 | Editing a cue sends keyboard focus to the top of the page | Focus handling in `CueRow` |
+| 🟠 | A11Y-07 | A screen reader may read the ticking clock aloud | Smaller live region |
+| 🟠 | A11Y-08 | Every cue is its own landmark and two tab stops | List semantics |
+| 🟡 | A11Y-09 | The sticky heading covers part of the focused cue | One CSS rule |
+| 🟡 | A11Y-10 | Important details are in 10–11 px text | CSS sizes |
+| 🟡 | A11Y-11 | No "skip to preview" link | Small addition |
+| ⚪ | A11Y-12 – 14 | Notes on uppercase text, new tabs and target sizes | Optional |
 
-| Check | Tool / approach | Coverage |
-| --- | --- | --- |
-| Automated WCAG rules | axe-core 4.14.1 injected through Playwright Chromium; tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `best-practice`, plus the opt-in `label-content-name-mismatch` rule | 9 app states × light/dark × 1280/390 px = 36 runs. States: empty, About dialog, engine picker open, file configured, translating, completed, editing a cue, language-load error, Reviewers Guide |
-| Lab audit of the live site | Lighthouse 13.6.0, mobile and desktop presets | Initial page |
-| Lint for JSX accessibility | `eslint-plugin-jsx-a11y` 6.10.2 `strict` config, run once outside the project config | `frontend/src/**/*.tsx` |
-| Keyboard | Scripted Tab/Shift+Tab walks that record focus order, the focus indicator and its contrast, focus after edit/save/cancel, and overlap with sticky UI | Light and dark, 1280 px |
-| Language, landmarks, live regions, text sizes | DOM inspection in the completed state | 1280 px |
-| Reflow | Document width at 320, 390 and 1280 px | Completed state |
+🔴 **High**: fails WCAG AA and blocks or badly hurts a core task. 🟠 **Medium**: fails A/AA with a workaround, or is a serious usability barrier. 🟡 **Low**: an AAA-level gap or a best practice. ⚪ **Info**: worth knowing; no change required.
 
-All provider calls were mocked; no paid translation request was made. Screenshots of the focus states were inspected manually. The scripts lived in a temporary directory; see [How to re-run](README.md#how-to-re-run).
+---
 
-## Findings
+## 🔴 A11Y-01 — In dark mode, the focus ring disappears
 
-### A11Y-01 · High · Dark-mode keyboard focus indicator is nearly invisible
+**Main point: a keyboard user in dark mode can't tell which control is focused.**
 
-**WCAG:** 2.4.7 Focus Visible (AA), 1.4.11 Non-text Contrast (AA).
+When you press Tab, the focused button gets a ring. In dark mode that ring is dark green drawn on near-black, at a contrast of **1.29:1**. WCAG asks for at least 3:1. Light mode is fine. Many people run dark mode as their OS default, and they get a page where the focus ring is effectively missing.
 
-**Evidence:** these contrast ratios were measured against the surrounding background, with focus reached by keyboard.
+**What we measured** (focus reached with the Tab key):
 
 | Control | Light | Dark |
 | --- | --- | --- |
-| Buttons, theme switch (Ant Design focus outline `colorPrimaryBorder`) | 3.46:1 | **1.29:1** |
-| Cue cards (`:focus-visible` outline `--accent`) | 5.95:1 | **2.73:1** |
-| Link inside the cost-estimate card | **1.37:1** | **1.00:1** |
-| Select fields (focused border only, no outline) | visible green border | faint dark-green border (screenshot) |
+| Buttons and the theme switch | 3.46:1 ✅ | **1.29:1** ❌ |
+| Cue cards | 5.95:1 ✅ | **2.73:1** ❌ |
+| The link inside the cost card | **1.37:1** ❌ | **1.00:1** ❌ |
+| Select fields | clear green border ✅ | faint dark-green border ❌ (screenshot) |
 
-The dark theme derives `colorPrimary` `#3b5a44` and `colorPrimaryBorder` `rgb(34,45,37)` from the seed `#42664d`. Both are close to the `#141414` surface. The estimate card's background is `--hover` (`colorPrimaryBg`), and the focus ring is drawn in nearly the same colour.
+**Why it happens:** Ant Design's dark algorithm darkens the brand green (`#42664d` → `#3b5a44`, focus border `rgb(34,45,37)`). Inside the cost card, the ring sits on a `--hover` background that is almost the same colour, so it vanishes in both themes.
 
-**Impact:** keyboard-only users cannot see where they are in dark mode, which is the OS default for many users.
+**Fix:** give dark mode its own lighter primary colour, for example around `#6fa07c`, which measures 6.1:1 on `#141414`. Then make the app's `:focus-visible` outline reach at least 3:1 against both `--surface` and `--hover`. Check that Ant Design's own button and switch outlines pick up the new token. Add an e2e test that measures the ring in both themes, so the problem can't quietly come back.
 
-**Fix:** give dark mode its own lighter primary and focus colour. For example, set `colorPrimary` to around `#6fa07c` (6.1:1 on `#141414`) when `dark` is true. Also make the app's `:focus-visible` outline use a colour that reaches at least 3:1 against both `--surface` and `--hover`. Verify Ant Design's own `outline` on `.ant-btn`/`.ant-switch` picks up the new token. Add an e2e assertion that measures the focus-ring contrast in both themes.
+*Standard: WCAG 2.4.7 Focus Visible (AA), 1.4.11 Non-text Contrast (AA).*
 
-### A11Y-02 · High · Text colours below the 4.5:1 contrast minimum
+## 🔴 A11Y-02 — Some text is too faint to read
 
-**WCAG:** 1.4.3 Contrast (Minimum) (AA). axe reported this in all 36 runs, and Lighthouse also reports it.
+**Main point: placeholders, hints, several links and the Cancel button fall below the 4.5:1 contrast minimum.**
 
-| Element | Light | Dark | Source of colour |
+The worst case is the "Choose a language" placeholder at **1.83:1**: light grey on white, which looks more like a watermark than text. Almost all of these colours are Ant Design defaults that were never overridden. axe flagged contrast in every one of its 36 runs, and Lighthouse flags it too.
+
+| Text | Light | Dark | Where the colour comes from |
 | --- | --- | --- | --- |
-| Select placeholders "Choose a language" / "Choose a reading profile" | 1.83:1 | 2.24:1 | Ant Design `colorTextPlaceholder` |
+| "Choose a language" / "Choose a reading profile" placeholders | 1.83:1 | 2.24:1 | `colorTextPlaceholder` |
 | Upload hint "UTF-8 · up to 5 MiB" | 3.3:1 | 4.44:1 | `colorTextDescription` |
 | "Google pricing ↗" link (10 px) in the cost card | 2.57:1 | 1.85:1 | `--accent` on `--hover` |
-| "Cancel translation" (danger button text) | 3.26:1 | 4.34:1 | `colorError` `#ff4d4f` |
-| Reviewers Guide external links (`Typography.Link`) | 4.1:1 | 3.55:1 | Ant Design default blue `colorLink`, not the app accent |
+| "Cancel translation" button text | 3.26:1 | 4.34:1 | `colorError` `#ff4d4f` |
+| Reviewers Guide external links | 4.1:1 | 3.55:1 | Ant Design's default blue `colorLink` instead of the app's green |
 | Reviewers Guide sample note | 3.36:1 | — | `colorTextDescription` |
 | REVIEWERS GUIDE header button while on the guide | — | 3.16:1 | `aria-current` styling |
 
-Two related items are exempt and are listed only for completeness. The placeholder of a *disabled* Select falls under the inactive-component exception. The decorative "Aa" empty-state symbol is `aria-hidden` and falls under the decoration exception.
+Two items are allowed under WCAG: the placeholder of a *disabled* select, and the decorative "Aa" symbol in the empty state, which is `aria-hidden`.
 
-**Root cause:** most failures are Ant Design defaults that were never overridden. The light `--hover` colour (`#9ca69d`) is also a mid-tone, because Ant Design derives the palette from a dark green seed.
+**Why it happens:** the theme overrides only the brand colour, so the other text colours keep Ant Design's defaults. Ant Design also derives the light `--hover` background from the dark green seed, which produces a mid-tone (`#9ca69d`) that works poorly as a background behind text.
 
-**Fix:** override `colorTextPlaceholder`, `colorTextDescription`, `colorLink` (set it to the app accent), `colorError` and `colorPrimaryBg` in `frontend/src/app/theme.ts`, with separate light and dark values. Re-run axe afterwards. The tokens live in one file, so this is a small change.
+**Fix:** in `frontend/src/app/theme.ts`, set `colorTextPlaceholder`, `colorTextDescription`, `colorLink` (set it to the app green), `colorError` and `colorPrimaryBg`, with separate light and dark values. Then re-run axe. It is one file, and it fixes most of this table along with much of A11Y-01.
 
-### A11Y-03 · High · Translated text is not marked with its language
+*Standard: WCAG 1.4.3 Contrast (Minimum) (AA).*
 
-**WCAG:** 3.1.2 Language of Parts (AA).
+## 🔴 A11Y-03 — Screen readers pronounce translations as English
 
-**Evidence:** in the completed state, every `.translated-card .subtitle-text` inherited `lang="en"` from `<html>`. The edit `TextArea` has no `lang` attribute either.
+**Main point: translated subtitles have no `lang` attribute, so assistive technology treats Mongolian or Spanish text as English.**
 
-**Impact:** translations are the app's main output. Screen readers pronounce them with English rules, and browsers apply English hyphenation and spell-checking to Mongolian or Spanish text.
+The page declares `lang="en"`, and every translated cue inherits it. A screen reader that reaches "Сайн уу" applies English pronunciation rules to Cyrillic. In the edit box, the browser also applies English spell-checking and hyphenation. Translations are the main thing this app produces, so this affects the central task.
 
-**Fix:** add `lang={language}` to the translated `SubtitleText` and the edit `TextArea` in `CueRow` (the target code is already known in `useTranslator`). Optionally add it to the language name in the column heading. Add a unit test asserting the attribute.
+**Fix:** add `lang={language}` to the translated `SubtitleText` and the edit `TextArea` in `CueRow`. The target code is already available in `useTranslator`. Optionally add it to the language name in the column heading too. A one-line unit test can guard it.
 
-### A11Y-04 · Medium · Brand button's name does not contain its visible text
+*Standard: WCAG 3.1.2 Language of Parts (AA).*
 
-**WCAG:** 2.5.3 Label in Name (A). axe reported this in 36/36 runs, and Lighthouse also flags it.
+## 🟠 A11Y-04 — The logo button's hidden name doesn't match its visible text
 
-**Evidence:** the button shows "SRT Translator" but its `aria-label` is "Reset translator and return home". On the guide it is "Return to translator".
+**Main point: the button shows "SRT Translator", but its accessible name is "Reset translator and return home".**
 
-**Impact:** a speech-input user saying "click SRT Translator" cannot activate it.
+Voice-control users click things by saying what they see. Saying "click SRT Translator" fails here, because that phrase isn't part of the button's name. On the guide page the name is "Return to translator", which has the same problem. axe flagged this in all 36 runs, and Lighthouse flags it too.
 
-**Fix:** start the label with the visible text, for example `aria-label="SRT Translator – reset workspace"` (and "SRT Translator – back to translator" on the guide).
+**Fix:** start the label with the visible words, for example `"SRT Translator – reset workspace"` and `"SRT Translator – back to translator"`.
 
-### A11Y-05 · Medium · Progress bar has no accessible name
+*Standard: WCAG 2.5.3 Label in Name (A).*
 
-**WCAG:** 4.1.2 Name, Role, Value (A). axe rule `aria-progressbar-name`, 16 runs.
+## 🟠 A11Y-05 — The progress bar has no name
 
-**Evidence:** `div.ant-progress[role=progressbar][aria-valuenow=100]` has no `aria-label` or `aria-labelledby`.
+**Main point: a screen reader announces "progress bar, 100" without saying what is progressing.**
 
-**Fix:** pass `aria-label="Translation progress"` to `<Progress>` in `App.tsx`. Verify in the DOM that Ant Design forwards it to the `role=progressbar` element.
+The bar (`role=progressbar`, `aria-valuenow=100`) has no `aria-label` or `aria-labelledby`.
 
-### A11Y-06 · Medium · Keyboard focus is lost when editing a cue
+**Fix:** pass `aria-label="Translation progress"` to `<Progress>` in `App.tsx`. Then check the DOM to confirm that Ant Design forwards the label to the element with the progressbar role.
 
-**WCAG:** 2.4.3 Focus Order (A).
+*Standard: WCAG 4.1.2 Name, Role, Value (A).*
 
-**Evidence:** pressing Enter on "Edit cue 1" moved `document.activeElement` to `BODY`. "Cancel edit" and "Save" did the same, because the button that had focus unmounts.
+## 🟠 A11Y-06 — Editing a cue sends keyboard focus to the top of the page
 
-**Impact:** keyboard and screen-reader users must navigate back from the top of the page after every edit. Reviewing a 461-cue file this way is impractical.
+**Main point: after pressing Edit, Save or Cancel, keyboard focus lands on the page body.**
 
-**Fix:** focus the `TextArea` when editing starts (for example `autoFocus`). After saving or cancelling, return focus to that cue's Edit button with a ref and an effect. Add an e2e test that checks `document.activeElement` after each step.
+The button you pressed disappears: Edit is replaced by the text box, and Save and Cancel are replaced by the text. The browser has nowhere left to put focus, so it falls back to `<body>`. A keyboard user reviewing a 461-cue file would have to find their place again after every edit.
 
-### A11Y-07 · Medium · The live region announces a ticking clock
+**Fix:** move focus into the text box when editing starts (`autoFocus` works). After saving or cancelling, return focus to that cue's Edit button with a ref. Add an e2e test that checks `document.activeElement` at each step.
 
-**WCAG:** related to 4.1.3 Status Messages (AA) and 2.2.4 Interruptions (AAA).
+*Standard: WCAG 2.4.3 Focus Order (A).*
 
-**Evidence:** `.job-summary` has `aria-live="polite"` and contains the elapsed-time clock, which updates every second. It also contains the progress percentage, request count and timestamps.
+## 🟠 A11Y-07 — A screen reader may read the clock aloud every second
 
-**Impact:** while a job runs, screen readers may keep announcing the time. That drowns out useful updates and makes the page hard to use. This needs confirming with a real screen reader; it was not tested with one.
+**Main point: the job summary is a live region, and it contains a ticking timer.**
 
-**Fix:** keep only a short status sentence in the live region (for example "12 of 51 cues complete", "cooldown until 14:05", "translation failed"), updated when it changes. Move the clock and counters outside the live region or mark them `aria-hidden`.
+A live region (`aria-live="polite"`) tells screen readers to announce changes inside it. The elapsed clock changes every second, so a screen reader may keep announcing the time throughout a translation. Useful updates, such as progress, cooldowns and failures, get lost among the clock announcements. This needs confirming with a real screen reader, which this audit did not use.
 
-### A11Y-08 · Medium · Each cue is a landmark plus two tab stops
+**Fix:** keep only one short sentence in the live region, such as "12 of 51 cues complete", "Cooldown until 14:05" or "Translation failed", and update it only when it changes. Move the clock and counters outside the live region, or mark them `aria-hidden`.
 
-**WCAG:** best practice; axe `aria-prohibited-attr` (needs review).
+*Standard: related to WCAG 4.1.3 Status Messages (AA) and 2.2.4 Interruptions (AAA).*
 
-**Evidence:**
+## 🟠 A11Y-08 — Every cue is a landmark and two tab stops
 
-- Every `CueRow` is a `<section aria-label="Cue N">`, which exposes a *region landmark* per cue. The completed state listed `header, aside, main, header` followed by one `section` per cue.
-- Both cards in a row are `tabIndex={0}` with an `aria-label` on a role-less `div`. That gives 2.0 tab stops per cue in the measurements. Screen readers do not reliably announce an `aria-label` on a generic `div`.
-- The list is virtualized, so assistive technology cannot tell how many cues exist or where the current one is.
+**Main point: each cue registers as its own page landmark and adds two tab stops, which hides the page's real structure.**
 
-**Fix:** keep the focus highlight required by FR-036, but:
+Screen-reader users move around a page by jumping between landmarks such as the header, sidebar and main content. Here every cue row is a `<section aria-label="Cue N">`, so the landmark list fills up with "Cue 1, Cue 2, Cue 3…". Keyboard users get two tab stops per cue, one for each card. The cards carry an `aria-label` on a plain `div`, which screen readers don't reliably announce. Because the list is virtualized, assistive technology also can't tell how many cues there are or where the current one sits.
 
-- Use `role="list"` on `.virtual-cue-list` and `role="listitem"` with `aria-setsize`/`aria-posinset` on each row, instead of a named `section`.
-- Make each row a single tab stop that has a role, such as `role="group"` with the label, or rely on the Edit button as the stop.
-- Drop `aria-label` from role-less cards.
+**Fix:** keep the focus highlight that FR-036 requires, and change the semantics:
 
-### A11Y-09 · Low · Sticky preview header covers the focused cue
+- Make the list `role="list"`, and each row `role="listitem"` with `aria-setsize` and `aria-posinset`.
+- Give each row a single tab stop, either a labelled `role="group"` or simply the Edit button.
+- Remove `aria-label` from cards that have no role.
 
-**WCAG:** passes 2.4.11 Focus Not Obscured (Minimum) (AA) because the card is never fully hidden. Fails 2.4.12 (AAA).
+*Standard: best practice; axe `aria-prohibited-attr` (needs review).*
 
-**Evidence:** after Shift+Tab, the focused card's top was at 52 px while the sticky heading ended at 108 px, so 56 px of the 99 px card was covered.
+## 🟡 A11Y-09 — The sticky heading covers part of the focused cue
 
-**Fix:** set `scroll-padding-top` on `.content` to the heading height.
+**Main point: when you Shift+Tab upward, the sticky "Subtitle preview" heading covers more than half of the cue you land on.**
 
-### A11Y-10 · Low · Much secondary text is 10–11 px
+We measured 56 px of a 99 px card hidden under the heading. Part of the card is still visible, so this passes the AA rule (2.4.11) and fails the stricter AAA rule (2.4.12).
 
-**Evidence:** in the completed state, 23 visible text elements were 10 px and 10 were 11 px. They include the cost disclaimer and pricing link, the Elapsed/Google requests labels, cue time metadata, group labels, column headings and help text. Most also use the muted colour.
+**Fix:** set `scroll-padding-top` on `.content` to the heading's height.
 
-**Impact:** no WCAG criterion sets a minimum size, but tiny muted text is hard to read and is often the information users need (cost, timing).
+## 🟡 A11Y-10 — Important details are the smallest text on the page
+
+**Main point: cost, timing and cue details are shown in 10–11 px grey text.**
+
+In the completed state, 23 visible text elements are 10 px and 10 more are 11 px. They include the cost disclaimer, the pricing link, the Elapsed and Google requests labels, cue timecodes, group labels, column headings and help text. WCAG has no minimum font size, but small muted text is hard to read, and this is information people actually need.
 
 **Fix:** use 12 px as the minimum for readable content and 14 px for help text.
 
-### A11Y-11 · Low · No "skip to preview" link
+## 🟡 A11Y-11 — No "skip to preview" link
 
-**WCAG:** 2.4.1 Bypass Blocks (A) is met through landmarks (`header`, `aside`, `main`).
+**Main point: keyboard users must tab through the header and the whole sidebar each time they want to reach the subtitles.**
 
-**Detail:** keyboard users still tab through 5 header controls and the sidebar before reaching the preview. The preview pane already has `id="main"` and `tabIndex={-1}`.
+WCAG 2.4.1 is technically met because the page has landmarks. A skip link still saves real effort, and the target already exists: the preview pane has `id="main"` and `tabIndex={-1}`.
 
-**Fix:** add a visually hidden link, shown on focus, that targets `#main`.
+**Fix:** add a visually hidden "Skip to subtitle preview" link that appears on focus.
 
-### A11Y-12 · Info · Uppercase strings in source
+## ⚪ A11Y-12 · 13 · 14 — Notes
 
-"REVIEWERS GUIDE", "ORIGINAL · ENGLISH" and "TRANSLATION" are typed in capitals. Some screen readers spell short all-caps words letter by letter. FR-005 names the button text, so this is noted rather than required. CSS `text-transform: uppercase` would give the same look with normal-case accessible names. Tests that match the name would need updating.
+- **Uppercase in the source (A11Y-12).** "REVIEWERS GUIDE", "ORIGINAL · ENGLISH" and "TRANSLATION" are typed in capitals, and some screen readers spell short all-caps words letter by letter. CSS `text-transform: uppercase` gives the same look. FR-005 specifies the button text, so this is optional, and tests that match it by name would need updating.
+- **New tabs without warning (A11Y-13).** The GitHub, pricing and guide links open in new tabs. This is not a failure. WCAG technique G201 suggests saying "(opens in a new tab)".
+- **Target sizes pass, but narrowly (A11Y-14).** The theme switch is 36×16 px and passes through the spacing exception. The About button is exactly 24×24 px. Keep the 8 px gaps if the header changes.
 
-### A11Y-13 · Info · External links open new tabs without warning
+---
 
-The GitHub, pricing and guide links use `target="_blank"`. This is not a failure. WCAG technique G201 suggests adding "(opens in a new tab)" to the accessible name or as visible text.
+## What's already good
 
-### A11Y-14 · Info · Target sizes pass, but narrowly
+- **Language and titles:** `<html lang="en">`, and the tab title changes between "SRT Translator" and "Reviewers Guide · SRT Translator".
+- **Structure:** a sensible heading outline (H1 file picker, H2 preview, H3 empty state) and real `header`, `aside` and `main` landmarks. While the guide is open, the hidden workspace is `inert`, so it can't be reached by Tab or by a screen reader.
+- **Labels:** every select is connected to a `<label>`, icon-only buttons have names, and decorative icons are hidden from screen readers.
+- **Feedback:** errors use `role="alert"`, so they are announced. Cue status is written in words (Waiting, Translating, Translated, Edited, Failed) as well as shown in colour.
+- **Focus moves sensibly between views:** opening the guide focuses its heading, and closing it returns focus to the preview.
+- **Motion:** reduced motion turns off Ant Design's animations, and an e2e test protects that.
+- **Keyboard:** no keyboard trap was found in a 20-step Tab walk. Files can be chosen by click or keyboard as well as by drag-and-drop.
+- **Reflow:** no sideways scrolling at 320, 390 or 1280 px.
+- **Lint:** `eslint-plugin-jsx-a11y` in strict mode found 0 issues. It can only inspect plain HTML elements, not Ant Design components.
 
-axe's `target-size` (2.5.8, AA) check passed. The theme switch (36×16 px) passes through the spacing exception, and the About button is exactly 24×24 px. Keep the 8 px gaps if the header changes.
+## What this audit didn't check
 
-## What passed
+- Real screen readers (VoiceOver, NVDA, TalkBack) and voice control. A11Y-07 and A11Y-08 in particular need a VoiceOver check.
+- Safari and Firefox. The automated runs used Chromium only; the earlier reduced-motion fix was also checked in WebKit.
+- Windows High Contrast (`forced-colors`), real 400% zoom (approximated by the 320 px check) and text-only zoom.
+- How easy the Reviewers Guide is to understand.
 
-- `<html lang="en">`. `document.title` changes between "SRT Translator" and "Reviewers Guide · SRT Translator".
-- Heading outline: H1 "Select your English subtitle", H2 "Subtitle preview", H3 empty-state title. The guide has its own H1–H3.
-- Landmarks: `header`, `aside` ("Translation controls") and `main`. The hidden workspace is `inert` and `aria-hidden` while the guide is open, so it leaves the tab order and accessibility tree.
-- Every Select is labelled through `<label htmlFor>` → `role=combobox`. Icon-only buttons have names, and decorative icons are `aria-hidden`.
-- Errors use Ant Design `Alert` (`role=alert`). Cue edit errors use `role="alert"`.
-- Status is shown with text as well as colour (Tag text: Waiting/Translating/Translated/Edited/Failed).
-- Focus moves to the guide heading when the guide opens and back to the preview when it closes.
-- Reduced motion: the Ant Design `motion` token is disabled, and an e2e test guards it.
-- No keyboard trap was found in a 20-step Tab walk. Focus cycles through the header, upload area, the three pickers and the empty-state button.
-- No horizontal scroll at 320, 390 or 1280 px.
-- File selection works by click and keyboard as well as drag-and-drop (2.5.7 Dragging Movements).
-- `eslint-plugin-jsx-a11y` (strict): 0 findings. It can only inspect DOM elements, not Ant Design components.
-- Lighthouse accessibility: 96 (mobile and desktop). The only failed audits are colour contrast and label-in-name.
+Automated scanners catch only part of the accessibility problems a page can have, so a clean scan is not proof of conformance.
 
-## Not covered
+## What to do next
 
-- Real screen readers (VoiceOver, NVDA, TalkBack) and voice control. A11Y-07 and A11Y-08 need a VoiceOver check.
-- Safari and Firefox. The automated runs used Chromium; the earlier reduced-motion work covered WebKit.
-- Windows High Contrast / `forced-colors`, 400% browser zoom on a real desktop (approximated by the 320 px reflow check) and text-only zoom.
-- Cognitive-accessibility review of the Reviewers Guide content.
+1. **A11Y-01 + A11Y-02:** one theme-token change in `theme.ts`, re-checked with axe in both themes.
+2. **A11Y-03, 04 and 05:** three small attribute changes in `CueRow.tsx` and `App.tsx`.
+3. **A11Y-06 + A11Y-07:** focus handling and a smaller live region.
+4. **A11Y-08:** list semantics for the virtual list.
+5. **Make it stick:** add `@axe-core/playwright` to the existing e2e tests, so CI fails on any new WCAG A/AA violation in either theme. `eslint-plugin-jsx-a11y` requires ESLint 9 or earlier, so it doesn't fit this project's ESLint 10 setup.
 
-An automated scan finds roughly a third of WCAG issues. A clean axe run is not proof of conformance.
+## How this audit was done
 
-## Recommended order of work
+| Check | Tool / approach | Coverage |
+| --- | --- | --- |
+| Automated WCAG rules | axe-core 4.14.1 in Playwright Chromium; tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`, `best-practice`, plus the opt-in `label-content-name-mismatch` rule | 36 runs: 9 app states (empty, About dialog, engine picker open, file configured, translating, completed, editing, language-load error, Reviewers Guide) × light/dark × 1280/390 px |
+| Live-site lab audit | Lighthouse 13.6.0, mobile and desktop | Initial page |
+| JSX lint | `eslint-plugin-jsx-a11y` 6.10.2, `strict`, one-off run | `frontend/src/**/*.tsx` |
+| Keyboard | Scripted Tab and Shift+Tab walks: focus order, ring contrast, focus after edit/save/cancel, overlap with sticky UI | Light and dark, 1280 px |
+| Language, landmarks, live regions, text sizes | DOM inspection | Completed state, 1280 px |
+| Reflow | Document width | 320, 390 and 1280 px |
 
-1. A11Y-01 and A11Y-02 together: one theme-token change in `theme.ts`, re-checked with axe in both themes.
-2. A11Y-03, A11Y-04 and A11Y-05: small attribute changes in `CueRow.tsx` and `App.tsx`.
-3. A11Y-06 and A11Y-07: focus management and a dedicated status region.
-4. A11Y-08: list semantics for the virtual list.
-5. Add `@axe-core/playwright` to the existing e2e suite, so CI fails on new WCAG A/AA violations in both themes. `eslint-plugin-jsx-a11y` declares ESLint ≤ 9 as its peer, so it does not fit the project's ESLint 10 setup.
+All provider calls were mocked, and no paid translation was made. Focus screenshots were checked by eye. The scripts ran from a temporary folder; see [how to re-run the checks](README.md#how-to-re-run-the-checks).

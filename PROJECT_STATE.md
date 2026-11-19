@@ -1,6 +1,6 @@
 # Project State
 
-Last updated: 2026-11-19 — accessibility, security and code-quality audits added in `audit/`
+Last updated: 2026-11-19 — `audit/` reports rewritten for readability (findings unchanged)
 
 ## Confirmed product
 

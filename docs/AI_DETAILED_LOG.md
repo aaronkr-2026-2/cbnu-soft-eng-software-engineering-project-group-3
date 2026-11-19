@@ -655,3 +655,19 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Vercel Firewall, Google quota/budget and key settings were not visible, so SEC-01 records them as unverified, not absent.
 - A first text-zoom probe compounded nested font sizes and was discarded rather than reported.
 - Coverage needed `@vitest/coverage-v8` temporarily symlinked into `node_modules`; the link was removed and `git status` stayed clean.
+
+## Audit reports rewritten for readability — 2026-11-19
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); local Markdown link check.
+
+**What I asked for:** Make the audit reports human readable and not boring. Each section should open with its main point, with the details in a following paragraph, so the point is easy to get.
+
+**What I kept as-is:** TBD - human review required. Technical record: every finding ID, severity, measurement, file/line reference, standard mapping and recommendation from the original audit commit (`9e86f8f`).
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Each report now opens with a "short version" summary and an at-a-glance table with severity markers.
+- Every finding heading states the problem in plain words, followed by a bold **Main point**, a scenario explaining why it matters, the evidence and the fix.
+- Method tables moved to the end. `audit/README.md` gained a "start here" table and the three actions to take first.
+- Two unsupported phrasings were removed rather than restated: a "roughly a third" figure for automated scan coverage and an unmeasured "thousands of times" for language-list fetches.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
