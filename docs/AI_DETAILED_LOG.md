@@ -630,3 +630,28 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 **What I changed or rejected, and why:** TBD - human review required. Cause: theme colors are custom properties on `.app`, so `html`/`body` stay transparent and the browser's white canvas shows when the whole page rubber-bands after a pane reaches its end. Added `overscroll-behavior: none` to `html, body` in `frontend/src/app/styles.css`. Rejected a `prefers-color-scheme` canvas color because the in-app theme switch can differ from the OS setting; matching the canvas to the switch would need a JavaScript change, which the CSS-only request did not ask for. Side effect: mobile pull-to-refresh is blocked, which also prevents accidental reloads that would lose unsaved session work. All checks and 18 E2E workflows passed.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required. Headless browsers cannot reproduce macOS trackpad elastic scrolling, so the fix was verified as an applied computed style plus root-cause inspection, not by observing the bounce; a manual Safari check is still needed. `overscroll-behavior` requires Safari 16 or later.
+
+## Accessibility, security and code-quality audits — 2026-11-19
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); axe-core 4.14.1 and keyboard/DOM probes through Playwright Chromium; Lighthouse 13.6.0; eslint-plugin-jsx-a11y 6.10.2; typescript-eslint `strictTypeChecked` (informational); knip 6.46.1; jscpd 5.4.3; `@vitest/coverage-v8` 5.0.1; `npm audit`; `curl`; the GitHub API (read-only); a web check of the official OWASP Top 10:2025 category list.
+
+**What I asked for:** Run an accessibility audit, a security audit and a code quality audit, and write each report to an `audit/` directory, using best-practice audits suited to the project's stack.
+
+**What I kept as-is:** TBD - human review required. Technical record:
+- No application code, dependency or configuration changed.
+- `scripts/check-doc-links.mjs` now also checks Markdown links under `audit/`.
+- The 2026-10-29 root security audit stays as historical evidence and is linked from the new report.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Added `audit/README.md` plus dated accessibility, security and code-quality reports, each with evidence, severities, exclusions and an order of work.
+- Used WCAG 2.2 AA, OWASP Top 10:2025, OWASP API Security Top 10:2023 and ASVS 5.0 as benchmarks.
+- Ran the tools from a temporary folder instead of adding dependencies.
+- Did not use the built-in `security-review`/`code-review` skills, because they review only pending diffs and the working tree was clean.
+- Did not recommend adding `eslint-plugin-jsx-a11y`, because its peer range stops at ESLint 9; recommended `@axe-core/playwright` in e2e instead.
+- Live-site checks used only read-only or zero-cost requests (an empty `{}` POST is rejected before Google is called). No paid translation was sent.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required. Limits:
+- Only Chromium was automated. No real screen reader was used.
+- Vercel Firewall, Google quota/budget and key settings were not visible, so SEC-01 records them as unverified, not absent.
+- A first text-zoom probe compounded nested font sizes and was discarded rather than reported.
+- Coverage needed `@vitest/coverage-v8` temporarily symlinked into `node_modules`; the link was removed and `git status` stayed clean.

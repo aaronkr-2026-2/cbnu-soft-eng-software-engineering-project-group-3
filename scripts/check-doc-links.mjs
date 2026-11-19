@@ -19,6 +19,7 @@ const files = [
   'AI_LOG.md',
   'BUILD_LOG.md',
   'SECURITY_AUDIT.md',
+  ...(await markdownFiles('audit')),
   ...(await markdownFiles('docs')),
 ];
 const missing = [];

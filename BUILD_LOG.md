@@ -326,3 +326,22 @@ The owner's Mac reported `reduceMotion=1`. Not yet deployed: the live site keeps
 | `npm run test:e2e` | Passed all 18 mocked Chromium workflows. |
 
 Headless browsers cannot reproduce trackpad elastic scrolling, so the visual result still needs a manual check in Safari after deployment.
+
+## 2026-11-19 — Accessibility, security and code-quality audits
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run format:check`, `npm run check` (before writing reports) | Passed: typecheck, zero-warning lint, 108 Vitest tests in nine files, build (existing >500 kB chunk warning) and links across 47 Markdown files. |
+| `npm run test:e2e` | Passed all 18 mocked Chromium workflows. |
+| axe-core 4.14.1 via Playwright Chromium (local production build, mocked API) | 36 runs (9 states × light/dark × 1280/390 px): `color-contrast`, `label-content-name-mismatch`, `aria-progressbar-name`, and `region` on the open picker popup; `aria-prohibited-attr` needs review. |
+| Keyboard/DOM probes | Dark focus ring 1.29:1 (buttons) and 2.73:1 (cue cards); focus lost to `BODY` after Edit/Cancel; translated text inherits `lang="en"`; 56 px of a focused card under the sticky heading; no horizontal overflow at 320/390/1280 px. |
+| Lighthouse 13.6.0 (live site, mobile / desktop) | Performance 73 / 100, Accessibility 96 / 96, Best Practices 96 / 96, SEO 100 / 100. |
+| Live requests (zero cost) | `POST /api/translation` with `{}` returned 400 `invalid_request` (gateway enabled); a cross-origin `text/plain` POST was parsed; no CSP, `nosniff`, frame, referrer or permissions headers; HSTS present; `.env`, `.git`, source maps and the archived MVP returned 404. |
+| `npm audit --package-lock-only` / `--omit=dev` | 15 affected development packages (4 high, 11 moderate) / 0 production. |
+| knip 6.46.1, jscpd 5.4.3 | No unused files or dependencies; 6 exports used only inside their own module; 0.98% duplication. |
+| Vitest coverage (`@vitest/coverage-v8` 5.0.1, temporarily linked, then removed) | Lines 74.5%, branches 58.8%; core 97–100%; UI components covered only by e2e. |
+| Informational `strictTypeChecked` + `jsx-a11y` strict lint; `tsc` with stricter flags; `checkJs` on the gateway | 56 production findings, mostly stylistic; jsx-a11y 0; `noUncheckedIndexedAccess` 104 errors; gateway `checkJs` 37 errors. |
+| Secret patterns in `a601f65..HEAD` additions, tracked files and `dist/` | 0 hits. |
+| `npm run check:docs`, `npm run format:check`, `npx eslint scripts --max-warnings 0` (after writing reports) | Passed: links resolve across 51 Markdown files (now including `audit/`); formatting and lint clean. |
+
+Audit tools ran from a temporary directory; `package.json`, the lockfile and `node_modules` are unchanged. No paid translation request was sent.

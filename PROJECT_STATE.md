@@ -1,6 +1,6 @@
 # Project State
 
-Last updated: 2026-11-19 — dark-mode overscroll bars removed
+Last updated: 2026-11-19 — accessibility, security and code-quality audits added in `audit/`
 
 ## Confirmed product
 
@@ -43,6 +43,18 @@ README, architecture and migration plans no longer instruct visitor keys or desc
 The 2026-11-05 reviewer-guide change passed typecheck, zero-warning lint, 108 unit/integration tests, the production build, formatting, build-artifact scanning and local Markdown-link checks. All 17 mocked Chromium workflows passed, including direct guide loading/reloading, Back/Forward, theme and unsaved-edit preservation, navigation during an active request, sample download/upload and 390/320 px containment. Light/dark desktop and mobile screenshots were inspected; the hidden workspace stays measured but inert and transparent to preserve draft edit rows without showing controls through the guide. The existing bundle-size warning remains. No live paid translation, deployment or push was performed.
 
 The [2026-10-29 security audit](SECURITY_AUDIT.md) inspected 101 baseline tracked files, 415 unique historical file blobs across 32 reachable commits, embedded course assets and a fresh production build. No actual credentials or incidental email/home-path values were detected in current application source or the bundle. Existing Git identity/email metadata and Classroom50 account linkage remain public by the owner's explicit choice; the audit commit uses a generic identity. The lockfile audit reported six affected development packages (four high, two moderate), while the production-only audit reported zero known vulnerabilities. No dependencies, application behavior, existing history or course linkage changed. Public cost/abuse controls and the local upstream timeout/response-size gaps remain unresolved; this is not an unconditional security approval. Current verification is in BUILD_LOG.md.
+
+The [2026-11-19 audits](audit/README.md) of commit `2e8e68b` were documentation-only: no application code changed. At that time the live site served the same build, so the reduced-motion and overscroll fixes are deployed.
+
+- **[Accessibility](audit/ACCESSIBILITY_AUDIT_2026-11-19.md)** (WCAG 2.2 AA; axe-core in 36 state/theme/width runs; Lighthouse 96). It found 14 items. Three are High: a nearly invisible dark-mode focus ring, text contrast failures inherited from Ant Design token defaults, and translated text without a `lang` attribute.
+- **[Security](audit/SECURITY_AUDIT_2026-11-19.md)** (OWASP Top 10:2025, API Security Top 10:2023, ASVS 5.0). A zero-cost invalid POST returned 400 rather than 503 `gateway_disabled`, so **production has `TRANSLATION_GATEWAY_ENABLED=true`**. The required owner allowance, Vercel Firewall rule and Google quota/budget caps are still not evidenced (SEC-01, High). Other findings:
+  - cross-site `text/plain` POSTs are accepted;
+  - browser security headers other than HSTS are absent;
+  - development dependency advisories grew to 15 packages (4 high, 11 moderate; production 0);
+  - secret scanning and push protection are disabled on the course repository.
+- **[Code quality](audit/CODE_QUALITY_AUDIT_2026-11-19.md)**: all checks green, core logic 97–100% line coverage, under 1% duplication. Main findings: the large `App.tsx` and `useTranslator`, request limits duplicated between frontend and gateway, gateway JavaScript not type-checked, and an 857 kB single bundle (mobile Lighthouse performance 73).
+
+None of the findings has been fixed yet.
 
 The archived HTML at `docs/mvp/srt-translator-beta-3.html` and baseline commit `b64bc59` preserve the before-state. Earlier records mention a local `mvp-baseline` tag; no tag refs were present in this clone during the 2026-10-29 audit. The archive's undocumented endpoint is excluded from the production build.
 

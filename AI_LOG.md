@@ -42,3 +42,4 @@ Short, professor-readable record of AI-assisted work. Detailed evidence, command
 - 2026-11-19 — Confirmed Prettier, ESLint and TypeScript checks were clean with no formatting changes, then removed one unused subtitle helper and one orphaned CSS rule without changing app behavior.
 - 2026-11-19 — Fixed picker dropdowns that opened off-screen for visitors with macOS Reduce Motion on, by replacing a global CSS animation override with Ant Design's motion setting and adding a browser test.
 - 2026-11-19 — Stopped the page-level bounce scroll that showed white bars above and below the dark theme; the app's own panes still scroll normally.
+- 2026-11-19 — Wrote accessibility, security and code-quality audit reports in `audit/` using WCAG 2.2, OWASP and automated scans; found the public gateway switched on without recorded spending limits, dark-mode focus/contrast gaps, and refactoring targets. No app code changed.
