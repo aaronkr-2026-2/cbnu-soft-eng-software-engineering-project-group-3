@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
 import {
+  checkFetchSite,
+  checkJsonContentType,
   GatewayError,
   gatewayFailure,
   getLanguages,
@@ -39,6 +41,7 @@ async function readJson(request) {
 createServer(async (request, response) => {
   try {
     const url = new URL(request.url, `http://${request.headers.host}`);
+    checkFetchSite(request.headers['sec-fetch-site']);
     if (
       request.method === 'GET' &&
       url.pathname === '/api/translation/languages'
@@ -47,6 +50,7 @@ createServer(async (request, response) => {
       return;
     }
     if (request.method === 'POST' && url.pathname === '/api/translation') {
+      checkJsonContentType(request.headers['content-type']);
       send(response, 200, await translate(await readJson(request)));
       return;
     }

@@ -35,7 +35,9 @@ describe('Vercel translation functions', () => {
     );
 
     expect(response.status).toBe(200);
-    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('cache-control')).toBe(
+      'public, max-age=0, s-maxage=3600',
+    );
     expect(response.headers.get('access-control-allow-origin')).toBeNull();
     await expect(response.json()).resolves.toEqual({
       data: { languages: [{ language: 'ko', name: 'Korean' }] },
@@ -89,7 +91,10 @@ describe('Vercel translation functions', () => {
     const oversized = await translationHandler.fetch(
       new Request('https://srt-translator.example/api/translation', {
         method: 'POST',
-        headers: { 'Content-Length': '100001' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': '100001',
+        },
         body: '{}',
       }),
     );
@@ -111,6 +116,7 @@ describe('Vercel translation functions', () => {
     const response = await translationHandler.fetch(
       new Request('https://srt-translator.example/api/translation', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body,
         duplex: 'half',
       }),
@@ -118,6 +124,78 @@ describe('Vercel translation functions', () => {
     expect(response.status).toBe(413);
     expect(reads).toBeLessThanOrEqual(3);
     expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it('rejects a non-JSON POST before Google (SEC-02)', async () => {
+    configureTestGateway();
+    const upstream = vi.fn();
+    vi.stubGlobal('fetch', upstream);
+
+    const response = await translationHandler.fetch(
+      new Request('https://srt-translator.example/api/translation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ q: ['Hello'], target: 'ko', model: 'nmt' }),
+      }),
+    );
+
+    expect(response.status).toBe(415);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it('rejects requests another website started, on both endpoints (SEC-02)', async () => {
+    configureTestGateway();
+    const upstream = vi.fn();
+    vi.stubGlobal('fetch', upstream);
+
+    const translation = await translationHandler.fetch(
+      new Request('https://srt-translator.example/api/translation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Sec-Fetch-Site': 'cross-site',
+        },
+        body: JSON.stringify({ q: ['Hello'], target: 'ko', model: 'nmt' }),
+      }),
+    );
+    const languages = await languagesHandler.fetch(
+      new Request(
+        'https://srt-translator.example/api/translation/languages?model=nmt',
+        { headers: { 'Sec-Fetch-Site': 'cross-site' } },
+      ),
+    );
+
+    expect(translation.status).toBe(403);
+    expect(languages.status).toBe(403);
+    expect(languages.headers.get('cache-control')).toBe('no-store');
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it('accepts a same-origin browser request', async () => {
+    configureTestGateway();
+    const upstream = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: { translations: [{ translatedText: '안녕' }] },
+        }),
+        { status: 200 },
+      ),
+    );
+    vi.stubGlobal('fetch', upstream);
+
+    const response = await translationHandler.fetch(
+      new Request('https://srt-translator.example/api/translation', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Sec-Fetch-Site': 'same-origin',
+        },
+        body: JSON.stringify({ q: ['Hello'], target: 'ko', model: 'nmt' }),
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(upstream).toHaveBeenCalledTimes(1);
   });
 
   it('returns a non-retryable fail-closed category before public enablement', async () => {

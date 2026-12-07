@@ -179,13 +179,15 @@ Reloading or closing the tab loses unfinished work; the app warns before closing
 
 - `model` is `nmt` or `tllm`; `q` holds 1–128 non-empty strings. TLLM requests are limited to 30,000 characters in total. Request bodies over 100,000 bytes are rejected with HTTP 413.
 - A successful response returns Google's `data.translations` list unchanged; the frontend validates it before saving anything.
-- Errors return `{ "error": { "message", "category", "retryAfterSeconds?" } }`. Categories include `invalid_request`, `gateway_disabled`, `rate_limited`, `daily_quota`, `quota`, `billing`, `key_restriction`, `api_not_enabled`, `access_denied`, `upstream_failure` and `gateway_failure`.
-- On Vercel, other methods return HTTP 405; the local server returns 404 for unknown routes. Responses use `Cache-Control: no-store`.
+- Errors return `{ "error": { "message", "category", "retryAfterSeconds?" } }`. Categories include `invalid_request`, `gateway_disabled`, `rate_limited`, `daily_quota`, `quota`, `billing`, `key_restriction`, `api_not_enabled`, `access_denied`, `upstream_failure`, `upstream_timeout` and `gateway_failure`.
+- A translation POST must be `Content-Type: application/json` (otherwise 415). A request that another website started (`Sec-Fetch-Site` present and not `same-origin`) gets 403. If Google does not answer within 25 seconds, the gateway returns 504 `upstream_timeout`.
+- On Vercel, other methods return HTTP 405; the local server returns 404 for unknown routes. Responses use `Cache-Control: no-store`, except a successful language list, which Vercel's CDN may cache for one hour (`s-maxage=3600`).
 
 ## 7. Security Considerations
 
 - The Google API key exists only on the server: in the ignored local `.env` or in Vercel environment variables. It is never sent to the browser, put in `VITE_*` variables, URLs, logs or downloaded files.
-- The browser calls only same-origin `/api` routes, with credentials omitted.
+- The browser calls only same-origin `/api` routes, with credentials omitted. The gateway rejects requests started by other websites (403) and non-JSON translation POSTs (415), so a page elsewhere cannot make its visitors' browsers spend the owner's quota (audit SEC-02).
+- Calls to Google time out after 25 seconds, below the 30-second Function limit (audit SEC-06).
 - The gateway validates request shape and size before contacting Google; the Vercel adapter stops reading an oversized body while streaming.
 - Gateway logs contain only the HTTP status and a safe error category, never subtitle text, provider messages or the key.
 - Subtitle files are parsed strictly. Only `<i>`, `<b>`, `<u>` without attributes are allowed, and text is rendered as React text, never as trusted HTML.

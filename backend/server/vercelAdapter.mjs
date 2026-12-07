@@ -1,9 +1,20 @@
 import {
+  checkFetchSite,
+  checkJsonContentType,
   GatewayError,
   gatewayFailure,
   MAX_GATEWAY_BODY_BYTES,
   parseJsonBytes,
 } from './translationGateway.mjs';
+
+// The catalogue rarely changes. Vercel's CDN serves it for an hour, so page
+// loads stop reaching Google; disabling the gateway still blocks translation
+// at once and blocks new language loads within the hour.
+export const LANGUAGES_CACHE_CONTROL = 'public, max-age=0, s-maxage=3600';
+
+export function rejectCrossSite(request) {
+  checkFetchSite(request.headers.get('sec-fetch-site'));
+}
 
 export function jsonResponse(status, body, additionalHeaders = {}) {
   return new Response(JSON.stringify(body), {
@@ -35,6 +46,7 @@ export function methodNotAllowed(methods) {
 }
 
 export async function readRequestJson(request) {
+  checkJsonContentType(request.headers.get('content-type'));
   const declaredLength = Number(request.headers.get('content-length'));
   if (
     Number.isFinite(declaredLength) &&

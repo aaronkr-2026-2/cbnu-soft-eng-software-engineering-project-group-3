@@ -671,3 +671,19 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Two unsupported phrasings were removed rather than restated: a "roughly a third" figure for automated scan coverage and an unmeasured "thousands of times" for language-list fetches.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Gateway hardening from the security audit (SEC-02, SEC-06) — 2026-12-07
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); Vitest; Playwright; curl against a key-less local gateway.
+
+**What I asked for:** "what is that uncomited sectiry bug? is it criticial? is it fixable? if yes, fix now."
+
+**What I kept as-is:** TBD - human review required. Technical record: the owner's uncommitted gateway work (25-second `AbortSignal.timeout` with a 504 `upstream_timeout`, `checkFetchSite`, `checkJsonContentType`, `rejectCrossSite` and the one-hour `LANGUAGES_CACHE_CONTROL`) was kept, including its one-hour cache choice instead of the audit's suggested one day.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- The draft defined the checks but nothing called them yet. Both Vercel Functions now call `rejectCrossSite`, the language Function sends the cache header, and the local `index.mjs` applies the same two checks, as the audit asked.
+- The timeout check used `error instanceof Error`, which is true in Node but false for the test environment's DOMException; it now checks only `error.name === 'TimeoutError'`. A real Node fetch timeout was confirmed to throw a `TimeoutError`.
+- The browser now explains `upstream_timeout` in plain words.
+- Two existing tests failed because they sent no `Content-Type`; they now send JSON. Added tests for 415, 403 on both endpoints, a same-origin request, the cache header and the 504 timeout.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

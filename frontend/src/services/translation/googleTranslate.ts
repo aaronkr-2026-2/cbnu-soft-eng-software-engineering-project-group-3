@@ -93,6 +93,8 @@ function failureMessage(status: number, category: string | undefined): string {
     return 'Google denied the project gateway request. Check API access, billing, server key restrictions, and quota.';
   if (status === 400)
     return 'Google rejected this request. The selected model, language, or batch size may not be supported.';
+  if (category === 'upstream_timeout')
+    return 'Google took too long to answer. Try again in a moment.';
   return `Google returned HTTP ${status}.`;
 }
 

@@ -18,6 +18,8 @@ Each report opens with a short summary and an at-a-glance table. Every finding t
 2. **Fix the colours (A11Y-01, A11Y-02).** One theme-token change in `theme.ts` fixes most of the focus-ring and text-contrast failures in both themes.
 3. **Close the cross-site hole (SEC-02).** Two header checks in the gateway adapter, so that other websites can't use their visitors' browsers to send requests.
 
+**Update 2026-12-07:** SEC-02 (cross-site requests) and SEC-06 (Google timeout, language-list caching) are fixed in code on branch `fix/music-symbols-and-gateway-checks`, with tests. They take effect once deployed. The other findings are still open.
+
 ## Benchmarks
 
 - **Accessibility:** [WCAG 2.2](https://www.w3.org/TR/WCAG22/) Level A and AA, plus axe-core best practices.

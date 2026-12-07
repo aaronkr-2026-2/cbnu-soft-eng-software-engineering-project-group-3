@@ -6,7 +6,7 @@ Updated: 2026-10-08. The gateway is one module with two HTTP adapters, **not two
 | --- | --- | --- |
 | Core | `backend/server/translationGateway.mjs` | Validate model/body/limits; choose NMT or TLLM; call official Google API with a server-only key; sanitize provider failures. |
 | Local adapter | `backend/server/index.mjs` | Serve `/api/translation` and `/api/translation/languages` on loopback port 8787 behind Vite's proxy. |
-| Vercel adapter | `backend/server/vercelAdapter.mjs` | Bound and parse Function request streams, return no-store JSON and safe errors. |
+| Vercel adapter | `backend/server/vercelAdapter.mjs` | Reject cross-site and non-JSON requests, bound and parse Function request streams, return JSON (the language list cached for an hour at the CDN, everything else no-store) and safe errors. |
 | Deployment entrypoints | `api/translation.mjs`, `api/translation/languages.mjs` | Minimal root `api/` exports; required for Vercel's Vite Function discovery. |
 
 ## Request flow

@@ -44,3 +44,4 @@ Short, professor-readable record of AI-assisted work. Detailed evidence, command
 - 2026-11-19 — Stopped the page-level bounce scroll that showed white bars above and below the dark theme; the app's own panes still scroll normally.
 - 2026-11-19 — Wrote accessibility, security and code-quality audit reports in `audit/` using WCAG 2.2, OWASP and automated scans; found the public gateway switched on without recorded spending limits, dark-mode focus/contrast gaps, and refactoring targets. No app code changed.
 - 2026-11-19 — Rewrote the three audit reports so each finding opens with its main point in plain language, followed by details and the fix; the findings and evidence are unchanged.
+- 2026-12-07 — Finished the owner's half-done gateway hardening from the security audit: other websites can no longer make visitors' browsers call the translation API, Google calls time out after 25 seconds, and the language list is cached for an hour. Added tests; not yet deployed.

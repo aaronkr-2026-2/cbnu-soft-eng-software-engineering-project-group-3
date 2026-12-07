@@ -353,3 +353,12 @@ Audit tools ran from a temporary directory; `package.json`, the lockfile and `no
 | `npm run check:docs`, `git diff --check` | Passed: local links resolve across 51 Markdown files; no whitespace errors. |
 
 Documentation-only change to `audit/*.md`. No application code changed, so app checks were not re-run; the 2026-11-19 audit section above holds the current verification.
+
+## 2026-12-07 — Gateway cross-site/JSON checks and Google timeout (SEC-02, SEC-06)
+
+| Command/check | Outcome |
+| --- | --- |
+| `npx vitest run backend` | 15 gateway/Function tests passed, including new 415, 403, same-origin, cache-header and 504 timeout tests. |
+| Key-less local `node backend/server/index.mjs` + `curl` | Cross-site POST 403; `text/plain` POST 415; same-origin JSON reached the gateway and stopped at the missing key (500 `gateway_failure`), so nothing was sent to Google. |
+
+Full-suite results for this branch are recorded in the music-symbol entry below.

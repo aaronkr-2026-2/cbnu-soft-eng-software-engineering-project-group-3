@@ -1,6 +1,6 @@
 # Project State
 
-Last updated: 2026-11-19 — `audit/` reports rewritten for readability (findings unchanged)
+Last updated: 2026-12-07 — gateway cross-site/JSON checks, Google timeout and language-list caching (audit SEC-02, SEC-06)
 
 ## Confirmed product
 
@@ -54,7 +54,7 @@ The [2026-11-19 audits](audit/README.md) of commit `2e8e68b` were documentation-
   - secret scanning and push protection are disabled on the course repository.
 - **[Code quality](audit/CODE_QUALITY_AUDIT_2026-11-19.md)**: all checks green, core logic 97–100% line coverage, under 1% duplication. Main findings: the large `App.tsx` and `useTranslator`, request limits duplicated between frontend and gateway, gateway JavaScript not type-checked, and an 857 kB single bundle (mobile Lighthouse performance 73).
 
-None of the findings has been fixed yet.
+On 2026-12-07, SEC-02 and SEC-06 were fixed in code on branch `fix/music-symbols-and-gateway-checks` (not yet merged or deployed): the gateway rejects cross-site requests (403) and non-JSON translation POSTs (415), times out Google calls after 25 seconds (504 `upstream_timeout`), and lets Vercel's CDN cache the language list for an hour. The other findings, including SEC-01, are still open.
 
 The archived HTML at `docs/mvp/srt-translator-beta-3.html` and baseline commit `b64bc59` preserve the before-state. Earlier records mention a local `mvp-baseline` tag; no tag refs were present in this clone during the 2026-10-29 audit. The archive's undocumented endpoint is excluded from the production build.
 
