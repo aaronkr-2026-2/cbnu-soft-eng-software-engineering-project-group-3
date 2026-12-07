@@ -43,13 +43,15 @@ export async function runJob(
   callbacks: JobCallbacks,
   profile: Profile = 'adult',
 ): Promise<void> {
+  // A failed group is shown on its own cue rows. The job still translates the
+  // remaining batches, so one bad line cannot stop the whole file.
+  let groupFailure: ProviderError | undefined;
   for (const batch of batches) {
     checkAbort(signal);
     const ids = batch.groups.flatMap((group) =>
       group.cues.map((cue) => cue.id),
     );
     callbacks.active(ids);
-    let groupFailuresReported = false;
     try {
       const results = await provider.translateBatch(
         batch.inputs,
@@ -59,7 +61,7 @@ export async function runJob(
         callbacks.retryDelay,
       );
       checkAbort(signal);
-      const byId = new Map(results.map((result) => [result.id, result.text]));
+      const byId = new Map(results.map((result) => [result.id, result]));
       if (
         results.length !== batch.inputs.length ||
         byId.size !== results.length ||
@@ -77,7 +79,9 @@ export async function runJob(
         );
         try {
           for (const unit of group.units) {
-            let text = byId.get(unit.id)!;
+            const result = byId.get(unit.id)!;
+            if (result.error) throw new Error(result.error);
+            let text = result.text;
             if (unit.speaker && !/^-\s*/.test(plainText(text)))
               text = `- ${text}`;
             const chunks = distributeTranslation(
@@ -112,17 +116,15 @@ export async function runJob(
       }
       checkAbort(signal);
       if (Object.keys(completed).length) callbacks.completed(completed);
-      if (failedGroups.length) {
-        for (const failed of failedGroups)
-          callbacks.failed?.(failed.ids, failed.error);
-        groupFailuresReported = true;
-        throw failedGroups[0].error;
-      }
+      for (const failed of failedGroups)
+        callbacks.failed?.(failed.ids, failed.error);
+      groupFailure ??= failedGroups[0]?.error;
     } catch (error) {
-      if (!signal.aborted && !groupFailuresReported)
-        callbacks.failed?.(ids, error);
+      // The whole request failed (network, quota, bad response): stop here.
+      if (!signal.aborted) callbacks.failed?.(ids, error);
       throw error;
     }
     await yieldForPaint(signal);
   }
+  if (groupFailure) throw groupFailure;
 }

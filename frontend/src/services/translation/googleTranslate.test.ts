@@ -33,13 +33,10 @@ describe('official Google adapter', () => {
     });
   });
   it.each(
-    [
-      [],
-      [{ translatedText: '' }],
-      [{ translatedText: '<img src=x onerror=alert(1)>' }],
-      [{ translatedText: 'one' }, { translatedText: 'two' }],
-    ].map((translations) => ({ translations })),
-  )('rejects malformed/mismatched translations', async ({ translations }) => {
+    [[], [{ translatedText: 'one' }, { translatedText: 'two' }]].map(
+      (translations) => ({ translations }),
+    ),
+  )('rejects a mismatched translation count', async ({ translations }) => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(response({ data: { translations } })),
@@ -48,7 +45,30 @@ describe('official Google adapter', () => {
       new GoogleTranslate('fake').translateBatch(input, 'es', signal()),
     ).rejects.toThrow();
   });
-  it('rejects changed formatting', async () => {
+  it.each(['', '<img src=x onerror=alert(1)>'])(
+    'marks an empty or unsafe line as failed without keeping its text',
+    async (translatedText) => {
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockResolvedValue(
+            response({ data: { translations: [{ translatedText }] } }),
+          ),
+      );
+      const [result] = await new GoogleTranslate('fake').translateBatch(
+        input,
+        'es',
+        signal(),
+      );
+      expect(result).toEqual({
+        id: 'cue-7:0',
+        text: '',
+        error: expect.stringContaining('formatting'),
+      });
+    },
+  );
+  it('marks a line with changed formatting as failed', async () => {
     vi.stubGlobal(
       'fetch',
       vi
@@ -57,13 +77,59 @@ describe('official Google adapter', () => {
           response({ data: { translations: [{ translatedText: 'Hola' }] } }),
         ),
     );
-    await expect(
-      new GoogleTranslate('fake').translateBatch(
-        [{ id: '1', text: '<i>Hello</i>' }],
-        'es',
+    const [result] = await new GoogleTranslate('fake').translateBatch(
+      [{ id: '1', text: '<i>Hello</i>' }],
+      'es',
+      signal(),
+    );
+    expect(result.error).toContain('formatting');
+  });
+  it('restores the closing ♪ Google dropped from the reviewer sample', async () => {
+    // Real Google NMT answer for this line on 2026-12-06.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        response({
+          data: {
+            translations: [
+              { translatedText: '♪ &#39;Өөр нэг охин дурлачихлаа&#39;' },
+            ],
+          },
+        }),
+      ),
+    );
+    expect(
+      await new GoogleTranslate('nmt').translateBatch(
+        [{ id: 'cue-19:0', text: "♪ 'Nother girl falls in love ♪" }],
+        'mn',
         signal(),
       ),
-    ).rejects.toThrow('formatting');
+    ).toEqual([{ id: 'cue-19:0', text: "♪ 'Өөр нэг охин дурлачихлаа' ♪" }]);
+  });
+  it('keeps the good lines when one line loses a sound bracket', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        response({
+          data: {
+            translations: [
+              { translatedText: 'хаалга хаагдана' },
+              { translatedText: 'Сайн уу.' },
+            ],
+          },
+        }),
+      ),
+    );
+    const [bad, good] = await new GoogleTranslate('nmt').translateBatch(
+      [
+        { id: 'a', text: '[door slams]' },
+        { id: 'b', text: 'Hello.' },
+      ],
+      'mn',
+      signal(),
+    );
+    expect(bad).toMatchObject({ id: 'a', text: '', error: expect.any(String) });
+    expect(good).toEqual({ id: 'b', text: 'Сайн уу.' });
   });
   it('does not retry permission errors or echo response bodies', async () => {
     const fetcher = vi

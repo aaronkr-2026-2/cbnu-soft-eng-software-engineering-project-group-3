@@ -1,4 +1,9 @@
-import { decodeEntities, plainText, textRuns } from '../../core/srt/markup';
+import {
+  decodeEntities,
+  plainText,
+  restoreMusicEdges,
+  textRuns,
+} from '../../core/srt/markup';
 import { validateOutput } from '../../core/srt/srt';
 import {
   aborted,
@@ -14,6 +19,9 @@ export const TRANSLATE_ENDPOINT = '/api/translation';
 export type TranslationModel = 'nmt' | 'tllm';
 export const MAX_REQUEST_BYTES = 90000; // Margin beneath Basic's documented 100 KB limit.
 export const MAX_TLLM_INPUT_CHARACTERS = 30000;
+
+const LINE_FAILURE =
+  'Google returned this line empty or changed its formatting, sound brackets or music symbols. The other lines were kept; Retry sends only unfinished lines.';
 
 export function inputCharacters(inputs: TranslationInput[]): number {
   return inputs.reduce((total, input) => total + [...input.text].length, 0);
@@ -85,6 +93,8 @@ function failureMessage(status: number, category: string | undefined): string {
     return 'Google Translation daily quota was reached. It resets at midnight Pacific Time; adjust the project quota if appropriate.';
   if (category === 'rate_limited')
     return 'Google Translation per-minute quota was reached. Automatic retries use a one-minute cooldown; if they are exhausted, retry remaining cues later.';
+  if (category === 'upstream_timeout')
+    return 'Google took too long to answer. Try again in a moment.';
   if (category === 'access_denied')
     return 'Google denied the project gateway request. Check API access, billing, server key restrictions, and quota.';
   if (category === 'invalid_request')
@@ -93,8 +103,6 @@ function failureMessage(status: number, category: string | undefined): string {
     return 'Google denied the project gateway request. Check API access, billing, server key restrictions, and quota.';
   if (status === 400)
     return 'Google rejected this request. The selected model, language, or batch size may not be supported.';
-  if (category === 'upstream_timeout')
-    return 'Google took too long to answer. Try again in a moment.';
   return `Google returned HTTP ${status}.`;
 }
 
@@ -266,8 +274,12 @@ export class GoogleTranslate implements TranslationProvider {
     return items.map((item, i) => {
       if (!record(item) || typeof item.translatedText !== 'string')
         throw new ProviderError('Google returned invalid translation text.');
-      const text = decodeEntities(item.translatedText);
+      // Check each line on its own, so one bad line cannot discard the others.
       try {
+        const text = restoreMusicEdges(
+          inputs[i].text,
+          decodeEntities(item.translatedText),
+        );
         validateOutput(text);
         textRuns(text);
         const sourceTags = inputs[i].text.match(/<\/?[ibu]>/gi) ?? [];
@@ -282,12 +294,10 @@ export class GoogleTranslate implements TranslationProvider {
           (plainText(value).match(/(?:\[|\]|[♪♫])/g) ?? []).join('');
         if (structure(text) !== structure(inputs[i].text))
           throw new Error('Changed sound/music structure');
+        return { id: inputs[i].id, text };
       } catch {
-        throw new ProviderError(
-          'Google returned empty text or changed formatting, sound brackets, or music symbols. No results from this batch were saved.',
-        );
+        return { id: inputs[i].id, text: '', error: LINE_FAILURE };
       }
-      return { id: inputs[i].id, text };
     });
   }
 }

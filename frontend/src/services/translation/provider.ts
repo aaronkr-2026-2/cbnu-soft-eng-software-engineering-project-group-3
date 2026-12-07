@@ -9,6 +9,8 @@ export interface TranslationInput {
 export interface TranslationResult {
   id: string;
   text: string;
+  /** Set when only this line failed the checks; the other lines can still be used. */
+  error?: string;
 }
 export interface TranslationProvider {
   getLanguages(signal: AbortSignal): Promise<Language[]>;

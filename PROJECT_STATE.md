@@ -1,6 +1,6 @@
 # Project State
 
-Last updated: 2026-12-07 — gateway cross-site/JSON checks, Google timeout and language-list caching (audit SEC-02, SEC-06)
+Last updated: 2026-12-07 — dropped-♪ repair and line-level failures; gateway cross-site/JSON checks, Google timeout and language-list caching (audit SEC-02, SEC-06)
 
 ## Confirmed product
 
@@ -24,7 +24,7 @@ Both official Cloud Translation models use the owner's server-side gateway. The 
 - Malformed successful language JSON (including an English-only catalogue) keeps setup unavailable and recoverable through Retry. Malformed successful translation JSON never becomes a completed cue; a mocked browser flow confirms download stays disabled until valid retry. The Vercel adapter now limits actual streamed body bytes before buffering the full request.
 - Shared source grouping joins lowercase/ellipsis continuation speech for BOTH engines. Soft wraps become spaces; structural speaker/sound/music boundaries remain distinct. Groups are technically bounded to 64 cues and a preferred 5,000 source characters, with request-size validation.
 - Provider results are validated and redistributed locally into original time slots by reading capacity and target-language boundaries, then wrapped. This is approximate text placement, not semantic/audio alignment. Redistributed cues show a review notice. See `docs/requirements/SUBTITLE_FORMATTING_SPEC.md` for constraints.
-- Original timing, supported markup, translated text and edits are retained. Impossible distributions fail visibly. Valid sibling groups survive a local group failure; request failures affect the submitted batch. Retry preserves completed original groups and edits; unattempted cues remain waiting.
+- Original timing, supported markup, translated text and edits are retained. Impossible distributions fail visibly. Valid sibling groups survive a local group failure. Each returned line is checked separately: a ♪ dropped at a line's edge is restored, and a line that still fails fails only its group while the job continues through later batches. Request failures (network, quota, malformed response) still stop the job at the submitted batch. Retry preserves completed original groups and edits; unattempted cues remain waiting.
 - Progress, elapsed time, cumulative translation-attempt count, cancellation, per-cue errors, editing and complete-only download exist. Retry retains the first start time; elapsed time spans from first Start to the latest stop, including the gap when resumed. Reload recovery is not implemented.
 - The gateway recognizes Google's per-minute quota response as an allowlisted `rate_limited` 403 and supplies a bounded retry delay. The browser waits for that cancelable cooldown (60 seconds when Google supplies no usable `Retry-After`) and retries the same batch, up to three total attempts. The UI shows `cooldown` and the scheduled retry time. Other transient failures retain short bounded backoff; daily quota, permission, billing and invalid requests are not retried.
 - Cost estimates show the selected engine's whole file and remaining work. NMT counts prepared input; TLLM assumes output length equals input and labels that assumption. Credits and final billing are unknown. No guaranteed cost ceiling is claimed.
@@ -75,6 +75,8 @@ The owner supplied a local 301-cue English movie-subtitle crop and translated Mo
 No reproducing deadlock was found in the inspected sequential flow, but the local gateway's upstream fetch has no separate server-side timeout. Client timeout and the Vercel 30-second Function limit do not create a spending cap or prove every hang impossible. Provider output-size and public rate/allowance enforcement are also open; see the audit rather than treating this refactor as a security certification.
 
 Correction confirmed by the owner on 2026-11-05: the numbered quality notes refer to **groups**, not cue numbers. The reviewer guide labels them accordingly and preserves the separate cue-251 mention for Group 213. The newly supplied 461-cue crop differs from the earlier sample; its Group 213 does not contain cue 251, so the guide explicitly asks reviewers to check both locations. The earlier audit remains historical evidence with a correction note; no exact cross-version passage mapping or live translation benchmark is claimed.
+
+On 2026-12-06 the live site failed the Reviewer Guide sample (461 cues, NMT → Mongolian) at 0/461: Google dropped the closing ♪ of `♪ 'Nother girl falls in love ♪`, the strict check rejected all 128 lines of that batch, and the job stopped. On 2026-12-07, a local production build replayed the four recorded real Google responses for that run (no new Google requests): with the fix, Adult and Children both completed 461/461, and the line reads `♪ 'Өөр нэг охин дурлачихлаа' ♪`. Batching does not depend on the reading profile, so the old code fails the same way for Children; classmate issue #24 ("gets stuck" with Children) matches this, but its exact file is unknown. Not yet deployed or re-tested live.
 
 ## Unscheduled gaps and prerequisites
 

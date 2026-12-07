@@ -687,3 +687,20 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Two existing tests failed because they sent no `Content-Type`; they now send JSON. Added tests for 415, 403 on both endpoints, a same-origin request, the cache header and the 504 timeout.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Dropped music symbol and line-level failures — 2026-12-07
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); Vitest; Playwright replay of recorded Google responses against a local production build.
+
+**What I asked for:** "fix the music icon bug".
+
+**What I kept as-is:** TBD - human review required. Technical record: batching, joined speech (ADR-006), redistribution, the strict markup/bracket/music checks, request-level retries and the stop-on-request-failure behavior are unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- `restoreMusicEdges` (`core/srt/markup.ts`) puts back a ♪/♫ that the source has at its start or end but Google's output lacks, inside any formatting tags. It changes nothing else, so a moved symbol or lost bracket still fails.
+- `GoogleTranslate.translateBatch` checks each line separately and returns `{ error }` for a failed line instead of rejecting the whole batch. A wrong count or response shape still rejects the batch.
+- `runJob` treats a line error as its group's failure, keeps translating later batches, and throws at the end, so Retry resends only the unfinished groups.
+- Rejected: auto-filling failed lines with English, and enabling Download with failed cues; both change product rules and were not requested.
+- Tests: the real 2026-12-06 Google output, tags, unchanged cases, per-line failure, kept sibling lines, and continuing after a failed line.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

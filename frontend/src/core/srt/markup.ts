@@ -123,3 +123,33 @@ export function decodeEntities(text: string): string {
     },
   );
 }
+
+const MUSIC_SYMBOL = /^[♪♫]$/u;
+
+/**
+ * Google sometimes drops the ♪ at the start or end of a song line, for example
+ * "♪ 'Nother girl falls in love ♪" came back without its closing ♪.
+ * Put back only a missing edge symbol, inside any <i>/<b>/<u> tags. Any other
+ * change (a moved symbol, a lost [bracket]) is still caught by validation.
+ */
+export function restoreMusicEdges(source: string, translated: string): string {
+  const original = plainText(source).trim();
+  const result = plainText(translated).trim();
+  if (!original || !result) return translated;
+  let text = translated;
+  const first = original[0];
+  if (MUSIC_SYMBOL.test(first) && !MUSIC_SYMBOL.test(result[0])) {
+    const start = /^(?:\s|<[^>]*>)*/.exec(text)![0].length;
+    text = `${text.slice(0, start)}${first} ${text.slice(start)}`;
+  }
+  const last = original.at(-1)!;
+  if (
+    original.length > 1 &&
+    MUSIC_SYMBOL.test(last) &&
+    !MUSIC_SYMBOL.test(result.at(-1)!)
+  ) {
+    const end = text.length - /(?:\s|<[^>]*>)*$/.exec(text)![0].length;
+    text = `${text.slice(0, end)} ${last}${text.slice(end)}`;
+  }
+  return text;
+}

@@ -117,7 +117,7 @@ The subtitle domain code (`core/`) does not import React or network code. Google
 2. The frontend joins cues that continue a sentence (next cue starts with a lowercase letter, `...` or `…`). Speaker dashes, `[sound]` descriptions and `♪` music stay separate units.
 3. Units are packed into bounded batches (at most 128 strings, about 5,000 characters, under 90,000 bytes) and sent one batch at a time to `POST /api/translation`.
 4. The gateway validates the request, adds the API key and forwards it to Google.
-5. The frontend checks the response count, text, markup, brackets and music symbols. A malformed response saves nothing from that batch.
+5. The frontend checks the response count, then each line's text, markup, brackets and music symbols. If Google dropped a ♪ at the start or end of a song line, the frontend puts it back first. A line that still fails the checks fails only its own group; the other lines in the batch are kept. A malformed response (wrong count or shape) saves nothing from that batch.
 6. Each joined translation is split back across its original cues using each cue's reading capacity and word boundaries, then wrapped to at most two lines of 42 characters where possible. This placement is approximate and marked for review.
 7. Progress, elapsed time and attempt count update as batches complete.
 
@@ -126,8 +126,9 @@ The subtitle domain code (`core/`) does not import React or network code. Google
 1. If Google reports a per-minute quota limit, the gateway returns `rate_limited` with a retry delay (60 seconds by default).
 2. The frontend shows a cancelable cooldown and retries the same batch, up to three attempts in total. Other temporary errors use short backoff.
 3. Daily quota, billing, permission and invalid-request errors stop immediately.
-4. Failures are shown under the affected cue cards; cues that were never attempted stay "waiting".
-5. Retry translates only unfinished groups and never overwrites completed cues or saved edits.
+4. If only some lines fail the checks, their groups are marked failed and the job continues with the remaining batches; the job ends as failed so Retry can resend just those groups.
+5. Failures are shown under the affected cue cards; cues that were never attempted stay "waiting".
+6. Retry translates only unfinished groups and never overwrites completed cues or saved edits.
 
 ### Review, Edit and Download
 

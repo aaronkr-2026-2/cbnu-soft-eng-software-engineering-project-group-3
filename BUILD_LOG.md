@@ -362,3 +362,14 @@ Documentation-only change to `audit/*.md`. No application code changed, so app c
 | Key-less local `node backend/server/index.mjs` + `curl` | Cross-site POST 403; `text/plain` POST 415; same-origin JSON reached the gateway and stopped at the missing key (500 `gateway_failure`), so nothing was sent to Google. |
 
 Full-suite results for this branch are recorded in the music-symbol entry below.
+
+## 2026-12-07 — Dropped ♪ repair and line-level failures
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run format:check`, `npm run check` | Passed: typecheck, zero-warning lint, 119 Vitest tests in nine files (108 before this branch), build (existing >500 kB chunk warning) and links across 51 Markdown files. |
+| `npm run test:e2e` | Passed all 18 mocked Chromium workflows. |
+| `npm run check:build` | Passed. |
+| Local production build + the four recorded real Google NMT responses from the 2026-12-06 live run (Reviewer Guide sample, Mongolian; no request sent to Google) | Adult and Children both completed 461/461 with Download enabled; all four request bodies matched the recording. The previously failing line reads `♪ 'Өөр нэг охин дурлачихлаа' ♪`. |
+
+Not yet deployed; the live site still runs the old code until this branch is merged and Vercel redeploys.

@@ -191,3 +191,46 @@ it('reports every failed group while preserving a valid sibling group', async ()
     expect.any(Error),
   );
 });
+
+it('fails only the group whose line Google returned badly', async () => {
+  const source = parseSrt(
+    '1\n00:00:01,000 --> 00:00:03,000\nOne.\n\n2\n00:00:04,000 --> 00:00:06,000\nTwo.',
+  );
+  const prepared = estimateTranslation(source, 'en').batches;
+  const cb = { ...callbacks(), failed: vi.fn() };
+  await expect(
+    runJob(
+      provider(async () => [
+        { id: prepared[0].inputs[0].id, text: '', error: 'Bad line.' },
+        { id: prepared[0].inputs[1].id, text: 'Kept.' },
+      ]),
+      prepared,
+      'en',
+      new AbortController().signal,
+      cb,
+    ),
+  ).rejects.toThrow('Bad line.');
+  expect(cb.completed).toHaveBeenCalledWith({ 'cue-2': 'Kept.' });
+  expect(cb.failed).toHaveBeenCalledWith(['cue-1'], expect.any(Error));
+});
+
+it('keeps translating later batches after a line fails, then reports it', async () => {
+  const two = [...batches, ...batches];
+  const cb = { ...callbacks(), failed: vi.fn() };
+  const translate = vi
+    .fn()
+    .mockResolvedValueOnce([
+      { id: 'cue-1:0', text: '', error: 'Bad line.' },
+      { id: 'cue-1:1', text: 'two' },
+    ])
+    .mockResolvedValueOnce([
+      { id: 'cue-1:0', text: 'one' },
+      { id: 'cue-1:1', text: 'two' },
+    ]);
+  await expect(
+    runJob(provider(translate), two, 'ja', new AbortController().signal, cb),
+  ).rejects.toThrow('Bad line.');
+  expect(translate).toHaveBeenCalledTimes(2);
+  expect(cb.failed).toHaveBeenCalledTimes(1);
+  expect(cb.completed).toHaveBeenCalledTimes(1);
+});
