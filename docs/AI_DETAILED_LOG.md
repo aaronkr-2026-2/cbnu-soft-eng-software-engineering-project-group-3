@@ -769,3 +769,22 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Left out the unconfirmed "60–70% understandable" estimate.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Repository link and QR code on the last slide — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); python-pptx; segno (QR encoder); OpenCV QR decoder; LibreOffice for the render check.
+
+**What I asked for:** "professor wanted to code walkthrough and add the link to github repo at the end of the slides. add hyerlink and qr code for github repo"
+
+**What I kept as-is:** TBD - human review required. Technical record: slides 1–17, the app QR code and the last slide's style are unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- **Slide 18 additions:**
+  - a "Code walkthrough: the source is on GitHub" line;
+  - the full repository URL as a clickable link;
+  - a second QR card for the repository, matching the app's card.
+- **Clickable items:** both QR images and both URLs. The text links keep their mint colour on the black slide (the PowerPoint 2019+ hyperlink-colour extension).
+- **QR check:** before publishing, both codes were decoded: the app code gives `https://srt-translator-tawny.vercel.app` and the repo code the repository URL.
+- **Notes and speech:** updated slide 18's speaker notes and `presentation/SPEECH.md` to introduce the walkthrough.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

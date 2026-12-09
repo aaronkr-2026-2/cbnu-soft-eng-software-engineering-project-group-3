@@ -1,6 +1,6 @@
 # Speech: SRT Translator final presentation
 
-One section per slide of `SRT Translator - Final Presentation.pptx`. About **11 minutes** with the live demo.
+One section per slide of `SRT Translator - Final Presentation.pptx`. About **11 minutes** with the live demo, before the code walkthrough.
 
 How to read it:
 - *[Italic brackets]* are actions, not words to say.
@@ -278,10 +278,14 @@ Two things are still open.
 
 ---
 
-## 18 · Thank you *(0:15)*
+## 18 · Thank you *(0:25)*
 
 Back to movie night. My goal is simple: next time, my parents can **follow the plot**.
 
-**Thank you.** You can try it yourself: scan the code, open the Reviewer Guide, and translate the sample.
+**Thank you.**
+
+*[Point at the left QR code.]* You can try it yourself: this code opens the app. Open the Reviewer Guide, and translate the sample.
+
+*[Point at the right QR code.]* This code opens my **GitHub repository**, for the **code walkthrough**. Pick any file, and I'll walk you through it.
 
 I'm happy to take questions.

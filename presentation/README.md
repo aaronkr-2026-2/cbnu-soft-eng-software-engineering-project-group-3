@@ -44,6 +44,7 @@ At the owner's request:
   - GitHub and Vercel connected so it checks statuses.
 - **New slide 15:** the main rules from `AGENTS.md` and `docs/DEVELOPMENT_RULES.md`, grouped into Facts only, Keys and money, Code, and Every change.
 - **Slides 10 and 17:** updated after the Dec 9 deployment and live tests.
+- **Slide 18:** for the professor's code walkthrough, the GitHub repository now has a clickable link and its own QR code next to the app's. Both QR codes were decoded to confirm their URLs.
 
 ## Fact check, Dec 9
 
