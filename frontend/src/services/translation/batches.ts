@@ -10,6 +10,7 @@ import {
   inputCharacters,
   MAX_REQUEST_BYTES,
   MAX_TLLM_INPUT_CHARACTERS,
+  maxBatchLines,
   translationBody,
   type TranslationModel,
 } from './googleTranslate';
@@ -55,7 +56,7 @@ export function estimateTranslation(
       text: providerHtml(text),
     }));
     if (
-      inputs.length > 128 ||
+      inputs.length > maxBatchLines(model) ||
       (model === 'tllm' &&
         inputCharacters(inputs) > MAX_TLLM_INPUT_CHARACTERS) ||
       new TextEncoder().encode(translationBody(inputs, target, model)).length >
@@ -67,7 +68,7 @@ export function estimateTranslation(
     const combined = [...batch.inputs, ...inputs];
     if (
       batch.inputs.length &&
-      (combined.length > 128 ||
+      (combined.length > maxBatchLines(model) ||
         count(combined) > 5000 ||
         new TextEncoder().encode(translationBody(combined, target, model))
           .length > MAX_REQUEST_BYTES)

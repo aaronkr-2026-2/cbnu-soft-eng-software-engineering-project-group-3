@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { parseSrt, serializeSrt, outputFilename } from './srt';
-import { decodeEntities, plainText, sliceMarkup } from './markup';
+import {
+  decodeEntities,
+  plainText,
+  restoreMusicEdges,
+  sliceMarkup,
+} from './markup';
 
 const source =
   '7\n00:00:01,000 --> 00:00:04,000\n<i>Hello there.</i>\nSecond line.\n\n12\n00:00:05,000 --> 00:00:06,500\nGoodbye.\n';
@@ -93,4 +98,24 @@ describe('cue-preserving SRT domain', () => {
     expect(decodeEntities('A &amp; B &#39; &#x1f600; &amp;lt;')).toBe(
       "A & B ' 😀 &lt;",
     ));
+});
+
+describe('restoring dropped music symbols', () => {
+  it('puts back a closing ♪ that Google dropped (real Dec 6, 2026 output)', () =>
+    expect(
+      restoreMusicEdges(
+        "♪ 'Nother girl falls in love ♪",
+        "♪ 'Өөр нэг охин дурлачихлаа'",
+      ),
+    ).toBe("♪ 'Өөр нэг охин дурлачихлаа' ♪"));
+  it('restores both edges inside formatting tags', () =>
+    expect(restoreMusicEdges('<i>♫ La la la ♫</i>', '<i>Ла ла ла</i>')).toBe(
+      '<i>♫ Ла ла ла ♫</i>',
+    ));
+  it('leaves complete, plain and empty output unchanged', () => {
+    expect(restoreMusicEdges('♪ La ♪', '♪ Ла ♪')).toBe('♪ Ла ♪');
+    expect(restoreMusicEdges('Hello.', 'Сайн уу.')).toBe('Сайн уу.');
+    expect(restoreMusicEdges('♪ La ♪', '')).toBe('');
+    expect(restoreMusicEdges('♪', 'x')).toBe('♪ x');
+  });
 });

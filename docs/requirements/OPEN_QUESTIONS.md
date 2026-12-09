@@ -21,7 +21,7 @@ Resolved decisions are not questions to ask again. Record new decisions in the a
 3. Mongolian now has one owner-reviewed movie-subtitle crop with mixed qualitative results; obtain a licensed/original controlled sample, identify the model/settings, and compare NMT/TLLM before naming a winner. See [the 2026-10-09 spot check](../audits/MONGOLIAN_SUBTITLE_REVIEW_2026-10-09.md).
 4. Acceptance of the actual redistributed timing against movie audio. Which mistakes are unacceptable, and what benchmark passes? A deterministic split cannot guarantee semantic synchronization.
 5. TLLM language/model/location coverage: the current shared picker comes from the NMT catalogue. Which supported pairs will be advertised after live verification?
-6. Inspect and record the project's actual NMT/TLLM per-minute quota settings and same-project usage. The 2026-10-01 full-file run reported `rate_limited` after two application requests; the automatic cooldown recovers safely but does not establish the account-level cause or a public allowance.
+6. Inspect and record the project's actual NMT/TLLM per-minute quota settings and same-project usage. Partly answered 2026-12-09: "Translation LLM requests per minute" is 120 (owner-confirmed maximum), counted per line in live tests, and NMT "general model characters per minute" is 600,000. Still open: the general model's unlimited daily character quota, so no hard daily spending cap exists, and how several visitors should share 120 TLLM lines a minute.
 
 No key or billing values need to be pasted into a conversation. The ignored local `.env` already has the owner-controlled configuration.
 

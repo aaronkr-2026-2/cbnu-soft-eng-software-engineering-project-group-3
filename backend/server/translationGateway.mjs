@@ -4,6 +4,9 @@ const googleEndpoint =
 export const MAX_GATEWAY_BODY_BYTES = 100_000;
 export const MAX_TLLM_INPUT_CHARACTERS = 30_000;
 const defaultRateLimitRetrySeconds = 60;
+// Below Vercel's 30 s Function limit, so a hung Google call cannot hold the
+// Function (or the local server) open; the browser gives up at 15 s anyway.
+const upstreamTimeoutMs = 25_000;
 
 export class GatewayError extends Error {
   constructor(message, status = 500, category = 'gateway_failure', options) {
@@ -118,16 +121,57 @@ async function google(path, requestOptions, options) {
       'Gateway configuration is missing its Cloud Translation credential.',
     );
   }
-  const response = await current.fetch(`${googleEndpoint}${path}`, {
-    ...requestOptions,
-    headers: {
-      ...requestOptions?.headers,
-      'x-goog-api-key': key,
-    },
-  });
+  let response;
+  try {
+    response = await current.fetch(`${googleEndpoint}${path}`, {
+      ...requestOptions,
+      headers: {
+        ...requestOptions?.headers,
+        'x-goog-api-key': key,
+      },
+      signal: AbortSignal.timeout(upstreamTimeoutMs),
+    });
+  } catch (error) {
+    if (error?.name === 'TimeoutError') {
+      current.logger.error(
+        '[translation-gateway] Cloud Translation failure: timeout; upstream_timeout',
+      );
+      throw new GatewayError(
+        'Cloud Translation request timed out.',
+        504,
+        'upstream_timeout',
+      );
+    }
+    throw error;
+  }
   const data = await response.json().catch(() => null);
   if (!response.ok) throw cloudFailure(response, data, current.logger);
   return data;
+}
+
+// Browsers label who started a request. A page on another site could make
+// its visitors spend the owner's quota, spreading the traffic across many IP
+// addresses; scripts send no label and still meet the platform rate limit.
+export function checkFetchSite(fetchSite) {
+  if (fetchSite && fetchSite !== 'same-origin' && fetchSite !== 'none') {
+    throw new GatewayError(
+      'Cross-site gateway requests are not allowed.',
+      403,
+      'invalid_request',
+    );
+  }
+}
+
+// A text/plain POST skips the browser's CORS preflight; JSON forces one, and
+// the gateway answers preflights with 405.
+export function checkJsonContentType(contentType) {
+  if (!/^application\/json\s*(?:;|$)/i.test(contentType ?? '')) {
+    throw new GatewayError(
+      'Translation requests must be JSON.',
+      415,
+      'invalid_request',
+    );
+  }
 }
 
 export function validTranslationRequest(body) {

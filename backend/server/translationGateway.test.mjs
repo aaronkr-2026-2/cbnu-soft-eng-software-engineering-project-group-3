@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  GatewayError,
   gatewayFailure,
   getLanguages,
   MAX_GATEWAY_BODY_BYTES,
@@ -136,5 +137,34 @@ describe('shared translation gateway', () => {
       ).rejects.toMatchObject({ status: 400, category: 'invalid_request' });
     }
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it('gives Google a time limit and turns a timeout into a clean 504 (SEC-06)', async () => {
+    const logger = { error: vi.fn() };
+    const request = vi
+      .fn()
+      .mockRejectedValue(new DOMException('Timed out.', 'TimeoutError'));
+
+    await expect(
+      translate(
+        { q: ['Hello'], target: 'ko', model: 'nmt' },
+        { env: baseEnv, fetch: request, logger },
+      ),
+    ).rejects.toMatchObject({ status: 504, category: 'upstream_timeout' });
+    expect(request.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+    expect(
+      gatewayFailure(new GatewayError('x', 504, 'upstream_timeout')),
+    ).toEqual({
+      status: 504,
+      body: {
+        error: {
+          message: 'Translation gateway request failed.',
+          category: 'upstream_timeout',
+        },
+      },
+    });
+    expect(logger.error).toHaveBeenCalledWith(
+      '[translation-gateway] Cloud Translation failure: timeout; upstream_timeout',
+    );
   });
 });

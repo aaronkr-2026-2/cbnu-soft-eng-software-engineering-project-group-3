@@ -1,4 +1,9 @@
-import { decodeEntities, plainText, textRuns } from '../../core/srt/markup';
+import {
+  decodeEntities,
+  plainText,
+  restoreMusicEdges,
+  textRuns,
+} from '../../core/srt/markup';
 import { validateOutput } from '../../core/srt/srt';
 import {
   aborted,
@@ -14,6 +19,51 @@ export const TRANSLATE_ENDPOINT = '/api/translation';
 export type TranslationModel = 'nmt' | 'tllm';
 export const MAX_REQUEST_BYTES = 90000; // Margin beneath Basic's documented 100 KB limit.
 export const MAX_TLLM_INPUT_CHARACTERS = 30000;
+export const MAX_BATCH_LINES = 128;
+// Google counts every line of a TLLM request against "Translation LLM
+// requests per minute", not each call. This project's limit is 120 and
+// cannot be raised, so TLLM batches stay at or below it.
+export const TLLM_LINES_PER_MINUTE = 120;
+// One minute plus a margin for the time a request takes to reach Google.
+export const TLLM_QUOTA_WINDOW_MS = 61000;
+
+export function maxBatchLines(model: TranslationModel): number {
+  return model === 'tllm' ? TLLM_LINES_PER_MINUTE : MAX_BATCH_LINES;
+}
+
+/** Remembers recently sent lines so the next request waits instead of going over a per-minute quota. */
+export class LinePacer {
+  private sent: Array<{ at: number; lines: number }> = [];
+  constructor(
+    private readonly limit = TLLM_LINES_PER_MINUTE,
+    private readonly windowMs = TLLM_QUOTA_WINDOW_MS,
+  ) {}
+
+  /** Milliseconds to wait before `lines` more lines fit inside the window. */
+  waitMs(lines: number, now = Date.now()): number {
+    this.sent = this.sent.filter((entry) => now - entry.at < this.windowMs);
+    let used = this.sent.reduce((sum, entry) => sum + entry.lines, 0);
+    let freeAt = now;
+    for (const entry of this.sent) {
+      if (used + lines <= this.limit) break;
+      used -= entry.lines;
+      freeAt = entry.at + this.windowMs;
+    }
+    return freeAt - now;
+  }
+
+  record(lines: number, now = Date.now()): void {
+    this.sent.push({ at: now, lines });
+  }
+}
+
+// The quota belongs to the Google project, not to one job, so every TLLM
+// provider in this tab shares one pacer. Other visitors' traffic is invisible
+// here; if Google still answers rate_limited, the cooldown retry handles it.
+const tllmPacer = new LinePacer();
+
+const LINE_FAILURE =
+  'Google returned this line empty or changed its formatting, sound brackets or music symbols. The other lines were kept; Retry sends only unfinished lines.';
 
 export function inputCharacters(inputs: TranslationInput[]): number {
   return inputs.reduce((total, input) => total + [...input.text].length, 0);
@@ -85,6 +135,8 @@ function failureMessage(status: number, category: string | undefined): string {
     return 'Google Translation daily quota was reached. It resets at midnight Pacific Time; adjust the project quota if appropriate.';
   if (category === 'rate_limited')
     return 'Google Translation per-minute quota was reached. Automatic retries use a one-minute cooldown; if they are exhausted, retry remaining cues later.';
+  if (category === 'upstream_timeout')
+    return 'Google took too long to answer. Try again in a moment.';
   if (category === 'access_denied')
     return 'Google denied the project gateway request. Check API access, billing, server key restrictions, and quota.';
   if (category === 'invalid_request')
@@ -117,6 +169,9 @@ export class GoogleTranslate implements TranslationProvider {
   constructor(
     model: TranslationModel | string,
     private readonly timeoutMs = 15000,
+    private readonly pacer: LinePacer | undefined = model === 'tllm'
+      ? tllmPacer
+      : undefined,
   ) {
     this.model = model === 'tllm' ? 'tllm' : 'nmt';
   }
@@ -127,9 +182,19 @@ export class GoogleTranslate implements TranslationProvider {
     signal: AbortSignal,
     onRequest?: () => void,
     onRetryDelay?: (delayMs: number) => void,
+    lines = 0,
   ): Promise<unknown> {
     for (let attempt = 0; attempt < 3; attempt++) {
       checkAbort(signal);
+      if (this.pacer && lines) {
+        // Wait here rather than send a request Google is sure to refuse.
+        const waitMs = this.pacer.waitMs(lines);
+        if (waitMs > 0) {
+          onRetryDelay?.(waitMs);
+          await sleep(waitMs, signal);
+        }
+        this.pacer.record(lines);
+      }
       const controller = new AbortController();
       const cancel = () => controller.abort();
       signal.addEventListener('abort', cancel, { once: true });
@@ -240,7 +305,7 @@ export class GoogleTranslate implements TranslationProvider {
     const body = translationBody(inputs, target, this.model);
     if (
       !inputs.length ||
-      inputs.length > 128 ||
+      inputs.length > maxBatchLines(this.model) ||
       (this.model === 'tllm' &&
         inputCharacters(inputs) > MAX_TLLM_INPUT_CHARACTERS) ||
       new TextEncoder().encode(body).length > MAX_REQUEST_BYTES ||
@@ -255,6 +320,7 @@ export class GoogleTranslate implements TranslationProvider {
       signal,
       onRequest,
       onRetryDelay,
+      inputs.length,
     );
     const items = responseItems(data, 'translations');
     if (items.length !== inputs.length)
@@ -264,8 +330,12 @@ export class GoogleTranslate implements TranslationProvider {
     return items.map((item, i) => {
       if (!record(item) || typeof item.translatedText !== 'string')
         throw new ProviderError('Google returned invalid translation text.');
-      const text = decodeEntities(item.translatedText);
+      // Check each line on its own, so one bad line cannot discard the others.
       try {
+        const text = restoreMusicEdges(
+          inputs[i].text,
+          decodeEntities(item.translatedText),
+        );
         validateOutput(text);
         textRuns(text);
         const sourceTags = inputs[i].text.match(/<\/?[ibu]>/gi) ?? [];
@@ -280,12 +350,10 @@ export class GoogleTranslate implements TranslationProvider {
           (plainText(value).match(/(?:\[|\]|[♪♫])/g) ?? []).join('');
         if (structure(text) !== structure(inputs[i].text))
           throw new Error('Changed sound/music structure');
+        return { id: inputs[i].id, text };
       } catch {
-        throw new ProviderError(
-          'Google returned empty text or changed formatting, sound brackets, or music symbols. No results from this batch were saved.',
-        );
+        return { id: inputs[i].id, text: '', error: LINE_FAILURE };
       }
-      return { id: inputs[i].id, text };
     });
   }
 }

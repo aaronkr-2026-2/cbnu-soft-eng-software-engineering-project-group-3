@@ -169,9 +169,11 @@ export function ReviewerGuide({ busy }: { busy: boolean }) {
                 Requests are sent in batches through the project’s Google
                 Translation gateway. Watch the completed-cue count and progress.
                 Keep the tab open and in the foreground; reloading loses this
-                session’s work. If a quota cooldown appears, wait for its
-                scheduled retry, or cancel. After a failure, Retry translation
-                keeps completed cues and saved edits.
+                session’s work. TLLM may send only 120 lines a minute, so a long
+                file pauses about a minute between batches; NMT does not. If a
+                quota cooldown appears, wait until the time it shows, or cancel.
+                After a failure, Retry translation keeps completed cues and
+                saved edits.
               </Paragraph>
             </li>
           </ol>

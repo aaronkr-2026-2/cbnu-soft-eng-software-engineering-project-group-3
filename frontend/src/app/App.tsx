@@ -494,7 +494,7 @@ function Translator({
                 </dl>
                 {app.retryAt && (
                   <small className="retry-note">
-                    Google quota cooldown · retrying at{' '}
+                    Google quota cooldown · continuing at{' '}
                     {new Date(app.retryAt).toLocaleTimeString()}
                   </small>
                 )}

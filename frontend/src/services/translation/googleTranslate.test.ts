@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { GoogleTranslate, TRANSLATE_ENDPOINT } from './googleTranslate';
+import {
+  GoogleTranslate,
+  LinePacer,
+  TLLM_LINES_PER_MINUTE,
+  TRANSLATE_ENDPOINT,
+} from './googleTranslate';
 import { safeError } from './provider';
 import { estimateTranslation } from './batches';
 import { parseSrt } from '../../core/srt/srt';
@@ -33,13 +38,10 @@ describe('official Google adapter', () => {
     });
   });
   it.each(
-    [
-      [],
-      [{ translatedText: '' }],
-      [{ translatedText: '<img src=x onerror=alert(1)>' }],
-      [{ translatedText: 'one' }, { translatedText: 'two' }],
-    ].map((translations) => ({ translations })),
-  )('rejects malformed/mismatched translations', async ({ translations }) => {
+    [[], [{ translatedText: 'one' }, { translatedText: 'two' }]].map(
+      (translations) => ({ translations }),
+    ),
+  )('rejects a mismatched translation count', async ({ translations }) => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(response({ data: { translations } })),
@@ -48,7 +50,30 @@ describe('official Google adapter', () => {
       new GoogleTranslate('fake').translateBatch(input, 'es', signal()),
     ).rejects.toThrow();
   });
-  it('rejects changed formatting', async () => {
+  it.each(['', '<img src=x onerror=alert(1)>'])(
+    'marks an empty or unsafe line as failed without keeping its text',
+    async (translatedText) => {
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockResolvedValue(
+            response({ data: { translations: [{ translatedText }] } }),
+          ),
+      );
+      const [result] = await new GoogleTranslate('fake').translateBatch(
+        input,
+        'es',
+        signal(),
+      );
+      expect(result).toEqual({
+        id: 'cue-7:0',
+        text: '',
+        error: expect.stringContaining('formatting'),
+      });
+    },
+  );
+  it('marks a line with changed formatting as failed', async () => {
     vi.stubGlobal(
       'fetch',
       vi
@@ -57,13 +82,59 @@ describe('official Google adapter', () => {
           response({ data: { translations: [{ translatedText: 'Hola' }] } }),
         ),
     );
-    await expect(
-      new GoogleTranslate('fake').translateBatch(
-        [{ id: '1', text: '<i>Hello</i>' }],
-        'es',
+    const [result] = await new GoogleTranslate('fake').translateBatch(
+      [{ id: '1', text: '<i>Hello</i>' }],
+      'es',
+      signal(),
+    );
+    expect(result.error).toContain('formatting');
+  });
+  it('restores the closing ♪ Google dropped from the reviewer sample', async () => {
+    // Real Google NMT answer for this line on 2026-12-06.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        response({
+          data: {
+            translations: [
+              { translatedText: '♪ &#39;Өөр нэг охин дурлачихлаа&#39;' },
+            ],
+          },
+        }),
+      ),
+    );
+    expect(
+      await new GoogleTranslate('nmt').translateBatch(
+        [{ id: 'cue-19:0', text: "♪ 'Nother girl falls in love ♪" }],
+        'mn',
         signal(),
       ),
-    ).rejects.toThrow('formatting');
+    ).toEqual([{ id: 'cue-19:0', text: "♪ 'Өөр нэг охин дурлачихлаа' ♪" }]);
+  });
+  it('keeps the good lines when one line loses a sound bracket', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        response({
+          data: {
+            translations: [
+              { translatedText: 'хаалга хаагдана' },
+              { translatedText: 'Сайн уу.' },
+            ],
+          },
+        }),
+      ),
+    );
+    const [bad, good] = await new GoogleTranslate('nmt').translateBatch(
+      [
+        { id: 'a', text: '[door slams]' },
+        { id: 'b', text: 'Hello.' },
+      ],
+      'mn',
+      signal(),
+    );
+    expect(bad).toMatchObject({ id: 'a', text: '', error: expect.any(String) });
+    expect(good).toEqual({ id: 'b', text: 'Сайн уу.' });
   });
   it('does not retry permission errors or echo response bodies', async () => {
     const fetcher = vi
@@ -177,6 +248,82 @@ describe('official Google adapter', () => {
     await expect(promise).resolves.toEqual([{ id: 'cue-7:0', text: 'Hola' }]);
     expect(onRetryDelay).toHaveBeenCalledWith(60000);
     expect(onRequest).toHaveBeenCalledTimes(2);
+  });
+  it('counts recent lines and waits until enough leave the quota window', () => {
+    const pacer = new LinePacer(120, 61000);
+    expect(pacer.waitMs(120, 0)).toBe(0);
+    pacer.record(100, 0);
+    expect(pacer.waitMs(20, 0)).toBe(0);
+    expect(pacer.waitMs(21, 0)).toBe(61000);
+    pacer.record(20, 10000);
+    expect(pacer.waitMs(100, 30000)).toBe(31000);
+    expect(pacer.waitMs(120, 30000)).toBe(41000);
+    expect(pacer.waitMs(120, 71000)).toBe(0);
+  });
+  it('paces TLLM so a batch waits instead of going over the per-minute quota', async () => {
+    vi.useFakeTimers();
+    const fetcher = vi.fn(async (_url: string, options: RequestInit) => {
+      const { q } = JSON.parse(String(options.body)) as { q: string[] };
+      return response({
+        data: { translations: q.map((text) => ({ translatedText: text })) },
+      });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const lines = (count: number, prefix: string) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${prefix}-${i}`,
+        text: 'Hello.',
+      }));
+    const onRetryDelay = vi.fn();
+    const provider = new GoogleTranslate('tllm', 15000, new LinePacer());
+    await provider.translateBatch(lines(100, 'a'), 'mn', signal());
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    const second = provider.translateBatch(
+      lines(30, 'b'),
+      'mn',
+      signal(),
+      undefined,
+      onRetryDelay,
+    );
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onRetryDelay).toHaveBeenCalledWith(61000);
+    await vi.advanceTimersByTimeAsync(60999);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(second).resolves.toHaveLength(30);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it('does not pace NMT requests', async () => {
+    const fetcher = vi.fn(async (_url: string, options: RequestInit) => {
+      const { q } = JSON.parse(String(options.body)) as { q: string[] };
+      return response({
+        data: { translations: q.map((text) => ({ translatedText: text })) },
+      });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const many = Array.from({ length: 128 }, (_, i) => ({
+      id: `n-${i}`,
+      text: 'Hello.',
+    }));
+    const provider = new GoogleTranslate('nmt');
+    await provider.translateBatch(many, 'mn', signal());
+    await provider.translateBatch(many, 'mn', signal());
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it('rejects a TLLM batch with more lines than the per-minute quota', async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    await expect(
+      new GoogleTranslate('tllm', 15000, new LinePacer()).translateBatch(
+        Array.from({ length: TLLM_LINES_PER_MINUTE + 1 }, (_, i) => ({
+          id: `t-${i}`,
+          text: 'Hello.',
+        })),
+        'mn',
+        signal(),
+      ),
+    ).rejects.toThrow('exceeds supported limits');
+    expect(fetcher).not.toHaveBeenCalled();
   });
   it('times out response processing and stops after three attempts', async () => {
     vi.useFakeTimers();
@@ -303,6 +450,17 @@ describe('batch sizing and estimates', () => {
     const estimate = estimateTranslation(cues, 'mn');
     expect(estimate.batches.map((batch) => batch.inputs.length)).toEqual([
       128, 2,
+    ]);
+  });
+  it('keeps TLLM batches within the 120-line per-minute quota', () => {
+    const cues = Array.from({ length: 65 }, (_, i) => ({
+      ...cue,
+      id: String(i),
+      text: '- One. - Two.',
+    }));
+    const estimate = estimateTranslation(cues, 'mn', 'tllm');
+    expect(estimate.batches.map((batch) => batch.inputs.length)).toEqual([
+      120, 10,
     ]);
   });
   it('rejects an oversized cue without losing text', () =>

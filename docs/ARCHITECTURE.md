@@ -115,19 +115,20 @@ The subtitle domain code (`core/`) does not import React or network code. Google
 
 1. The user selects NMT or TLLM, a target language and an Adult (20 CPS) or Children (17 CPS) profile, then presses Start.
 2. The frontend joins cues that continue a sentence (next cue starts with a lowercase letter, `...` or `…`). Speaker dashes, `[sound]` descriptions and `♪` music stay separate units.
-3. Units are packed into bounded batches (at most 128 strings, about 5,000 characters, under 90,000 bytes) and sent one batch at a time to `POST /api/translation`.
+3. Units are packed into bounded batches (at most 128 strings for NMT or 120 for TLLM, about 5,000 characters, under 90,000 bytes) and sent one batch at a time to `POST /api/translation`. Google counts each TLLM line against a 120-per-minute project quota, so the browser waits before a TLLM batch that would send more than 120 lines within 61 seconds and shows that wait as a cooldown.
 4. The gateway validates the request, adds the API key and forwards it to Google.
-5. The frontend checks the response count, text, markup, brackets and music symbols. A malformed response saves nothing from that batch.
+5. The frontend checks the response count, then each line's text, markup, brackets and music symbols. If Google dropped a ♪ at the start or end of a song line, the frontend puts it back first. A line that still fails the checks fails only its own group; the other lines in the batch are kept. A malformed response (wrong count or shape) saves nothing from that batch.
 6. Each joined translation is split back across its original cues using each cue's reading capacity and word boundaries, then wrapped to at most two lines of 42 characters where possible. This placement is approximate and marked for review.
 7. Progress, elapsed time and attempt count update as batches complete.
 
 ### Handle Failures and Retry
 
-1. If Google reports a per-minute quota limit, the gateway returns `rate_limited` with a retry delay (60 seconds by default).
+1. If Google reports a per-minute quota limit, the gateway returns `rate_limited` with a retry delay (60 seconds by default). With TLLM pacing this should happen only when other visitors share the quota.
 2. The frontend shows a cancelable cooldown and retries the same batch, up to three attempts in total. Other temporary errors use short backoff.
 3. Daily quota, billing, permission and invalid-request errors stop immediately.
-4. Failures are shown under the affected cue cards; cues that were never attempted stay "waiting".
-5. Retry translates only unfinished groups and never overwrites completed cues or saved edits.
+4. If only some lines fail the checks, their groups are marked failed and the job continues with the remaining batches; the job ends as failed so Retry can resend just those groups.
+5. Failures are shown under the affected cue cards; cues that were never attempted stay "waiting".
+6. Retry translates only unfinished groups and never overwrites completed cues or saved edits.
 
 ### Review, Edit and Download
 
@@ -179,13 +180,15 @@ Reloading or closing the tab loses unfinished work; the app warns before closing
 
 - `model` is `nmt` or `tllm`; `q` holds 1–128 non-empty strings. TLLM requests are limited to 30,000 characters in total. Request bodies over 100,000 bytes are rejected with HTTP 413.
 - A successful response returns Google's `data.translations` list unchanged; the frontend validates it before saving anything.
-- Errors return `{ "error": { "message", "category", "retryAfterSeconds?" } }`. Categories include `invalid_request`, `gateway_disabled`, `rate_limited`, `daily_quota`, `quota`, `billing`, `key_restriction`, `api_not_enabled`, `access_denied`, `upstream_failure` and `gateway_failure`.
-- On Vercel, other methods return HTTP 405; the local server returns 404 for unknown routes. Responses use `Cache-Control: no-store`.
+- Errors return `{ "error": { "message", "category", "retryAfterSeconds?" } }`. Categories include `invalid_request`, `gateway_disabled`, `rate_limited`, `daily_quota`, `quota`, `billing`, `key_restriction`, `api_not_enabled`, `access_denied`, `upstream_failure`, `upstream_timeout` and `gateway_failure`.
+- A translation POST must be `Content-Type: application/json` (otherwise 415). A request that another website started (`Sec-Fetch-Site` present and not `same-origin`) gets 403. If Google does not answer within 25 seconds, the gateway returns 504 `upstream_timeout`.
+- On Vercel, other methods return HTTP 405; the local server returns 404 for unknown routes. Responses use `Cache-Control: no-store`, except a successful language list, which Vercel's CDN may cache for one hour (`s-maxage=3600`).
 
 ## 7. Security Considerations
 
 - The Google API key exists only on the server: in the ignored local `.env` or in Vercel environment variables. It is never sent to the browser, put in `VITE_*` variables, URLs, logs or downloaded files.
-- The browser calls only same-origin `/api` routes, with credentials omitted.
+- The browser calls only same-origin `/api` routes, with credentials omitted. The gateway rejects requests started by other websites (403) and non-JSON translation POSTs (415), so a page elsewhere cannot make its visitors' browsers spend the owner's quota (audit SEC-02).
+- Calls to Google time out after 25 seconds, below the 30-second Function limit (audit SEC-06).
 - The gateway validates request shape and size before contacting Google; the Vercel adapter stops reading an oversized body while streaming.
 - Gateway logs contain only the HTTP status and a safe error category, never subtitle text, provider messages or the key.
 - Subtitle files are parsed strictly. Only `<i>`, `<b>`, `<u>` without attributes are allowed, and text is rendered as React text, never as trusted HTML.

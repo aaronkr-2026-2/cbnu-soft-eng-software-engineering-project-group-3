@@ -326,3 +326,61 @@ The owner's Mac reported `reduceMotion=1`. Not yet deployed: the live site keeps
 | `npm run test:e2e` | Passed all 18 mocked Chromium workflows. |
 
 Headless browsers cannot reproduce trackpad elastic scrolling, so the visual result still needs a manual check in Safari after deployment.
+
+## 2026-11-19 — Accessibility, security and code-quality audits
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run format:check`, `npm run check` (before writing reports) | Passed: typecheck, zero-warning lint, 108 Vitest tests in nine files, build (existing >500 kB chunk warning) and links across 47 Markdown files. |
+| `npm run test:e2e` | Passed all 18 mocked Chromium workflows. |
+| axe-core 4.14.1 via Playwright Chromium (local production build, mocked API) | 36 runs (9 states × light/dark × 1280/390 px): `color-contrast`, `label-content-name-mismatch`, `aria-progressbar-name`, and `region` on the open picker popup; `aria-prohibited-attr` needs review. |
+| Keyboard/DOM probes | Dark focus ring 1.29:1 (buttons) and 2.73:1 (cue cards); focus lost to `BODY` after Edit/Cancel; translated text inherits `lang="en"`; 56 px of a focused card under the sticky heading; no horizontal overflow at 320/390/1280 px. |
+| Lighthouse 13.6.0 (live site, mobile / desktop) | Performance 73 / 100, Accessibility 96 / 96, Best Practices 96 / 96, SEO 100 / 100. |
+| Live requests (zero cost) | `POST /api/translation` with `{}` returned 400 `invalid_request` (gateway enabled); a cross-origin `text/plain` POST was parsed; no CSP, `nosniff`, frame, referrer or permissions headers; HSTS present; `.env`, `.git`, source maps and the archived MVP returned 404. |
+| `npm audit --package-lock-only` / `--omit=dev` | 15 affected development packages (4 high, 11 moderate) / 0 production. |
+| knip 6.46.1, jscpd 5.4.3 | No unused files or dependencies; 6 exports used only inside their own module; 0.98% duplication. |
+| Vitest coverage (`@vitest/coverage-v8` 5.0.1, temporarily linked, then removed) | Lines 74.5%, branches 58.8%; core 97–100%; UI components covered only by e2e. |
+| Informational `strictTypeChecked` + `jsx-a11y` strict lint; `tsc` with stricter flags; `checkJs` on the gateway | 56 production findings, mostly stylistic; jsx-a11y 0; `noUncheckedIndexedAccess` 104 errors; gateway `checkJs` 37 errors. |
+| Secret patterns in `a601f65..HEAD` additions, tracked files and `dist/` | 0 hits. |
+| `npm run check:docs`, `npm run format:check`, `npx eslint scripts --max-warnings 0` (after writing reports) | Passed: links resolve across 51 Markdown files (now including `audit/`); formatting and lint clean. |
+
+Audit tools ran from a temporary directory; `package.json`, the lockfile and `node_modules` are unchanged. No paid translation request was sent.
+
+## 2026-11-19 — Audit reports rewritten for readability
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run check:docs`, `git diff --check` | Passed: local links resolve across 51 Markdown files; no whitespace errors. |
+
+Documentation-only change to `audit/*.md`. No application code changed, so app checks were not re-run; the 2026-11-19 audit section above holds the current verification.
+
+## 2026-12-07 — Gateway cross-site/JSON checks and Google timeout (SEC-02, SEC-06)
+
+| Command/check | Outcome |
+| --- | --- |
+| `npx vitest run backend` | 15 gateway/Function tests passed, including new 415, 403, same-origin, cache-header and 504 timeout tests. |
+| Key-less local `node backend/server/index.mjs` + `curl` | Cross-site POST 403; `text/plain` POST 415; same-origin JSON reached the gateway and stopped at the missing key (500 `gateway_failure`), so nothing was sent to Google. |
+
+Full-suite results for this branch are recorded in the music-symbol entry below.
+
+## 2026-12-07 — Dropped ♪ repair and line-level failures
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run format:check`, `npm run check` | Passed: typecheck, zero-warning lint, 119 Vitest tests in nine files (108 before this branch), build (existing >500 kB chunk warning) and links across 51 Markdown files. |
+| `npm run test:e2e` | Passed all 18 mocked Chromium workflows. |
+| `npm run check:build` | Passed. |
+| Local production build + the four recorded real Google NMT responses from the 2026-12-06 live run (Reviewer Guide sample, Mongolian; no request sent to Google) | Adult and Children both completed 461/461 with Download enabled; all four request bodies matched the recording. The previously failing line reads `♪ 'Өөр нэг охин дурлачихлаа' ♪`. |
+
+Not yet deployed; the live site still runs the old code until this branch is merged and Vercel redeploys.
+
+## 2026-12-09 — TLLM 120-line batches and per-minute pacing
+
+| Command/check | Outcome |
+| --- | --- |
+| Live probes against the deployed gateway (`2e8e68b`) | Languages and NMT healthy, with all four sample batches at 0.5–1.6 s. TLLM 128-line batch: immediate 403 `rate_limited`, repeatable. TLLM 32 + 64 lines in one minute passed, and a further 64 were refused. |
+| Local batch plan for the Reviewer Guide sample (TLLM, Korean) | 120 + 120 + 120 + 43 lines; roughly 3 minutes including pacing. |
+| `npm run format:check`, `npm run check` | Passed: typecheck, zero-warning lint, 124 Vitest tests in nine files (119 before; new tests cover pacer arithmetic, a paced TLLM wait, unpaced NMT, the 121-line rejection and 120-line TLLM batches), build (existing >500 kB chunk warning) and links across 51 Markdown files. |
+| `npm run test:e2e`, `npm run check:build` | Passed all 18 mocked Chromium workflows; build scan passed. |
+
+Not yet deployed or re-tested live with real TLLM traffic.

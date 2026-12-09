@@ -630,3 +630,93 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 **What I changed or rejected, and why:** TBD - human review required. Cause: theme colors are custom properties on `.app`, so `html`/`body` stay transparent and the browser's white canvas shows when the whole page rubber-bands after a pane reaches its end. Added `overscroll-behavior: none` to `html, body` in `frontend/src/app/styles.css`. Rejected a `prefers-color-scheme` canvas color because the in-app theme switch can differ from the OS setting; matching the canvas to the switch would need a JavaScript change, which the CSS-only request did not ask for. Side effect: mobile pull-to-refresh is blocked, which also prevents accidental reloads that would lose unsaved session work. All checks and 18 E2E workflows passed.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required. Headless browsers cannot reproduce macOS trackpad elastic scrolling, so the fix was verified as an applied computed style plus root-cause inspection, not by observing the bounce; a manual Safari check is still needed. `overscroll-behavior` requires Safari 16 or later.
+
+## Accessibility, security and code-quality audits — 2026-11-19
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); axe-core 4.14.1 and keyboard/DOM probes through Playwright Chromium; Lighthouse 13.6.0; eslint-plugin-jsx-a11y 6.10.2; typescript-eslint `strictTypeChecked` (informational); knip 6.46.1; jscpd 5.4.3; `@vitest/coverage-v8` 5.0.1; `npm audit`; `curl`; the GitHub API (read-only); a web check of the official OWASP Top 10:2025 category list.
+
+**What I asked for:** Run an accessibility audit, a security audit and a code quality audit, and write each report to an `audit/` directory, using best-practice audits suited to the project's stack.
+
+**What I kept as-is:** TBD - human review required. Technical record:
+- No application code, dependency or configuration changed.
+- `scripts/check-doc-links.mjs` now also checks Markdown links under `audit/`.
+- The 2026-10-29 root security audit stays as historical evidence and is linked from the new report.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Added `audit/README.md` plus dated accessibility, security and code-quality reports, each with evidence, severities, exclusions and an order of work.
+- Used WCAG 2.2 AA, OWASP Top 10:2025, OWASP API Security Top 10:2023 and ASVS 5.0 as benchmarks.
+- Ran the tools from a temporary folder instead of adding dependencies.
+- Did not use the built-in `security-review`/`code-review` skills, because they review only pending diffs and the working tree was clean.
+- Did not recommend adding `eslint-plugin-jsx-a11y`, because its peer range stops at ESLint 9; recommended `@axe-core/playwright` in e2e instead.
+- Live-site checks used only read-only or zero-cost requests (an empty `{}` POST is rejected before Google is called). No paid translation was sent.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required. Limits:
+- Only Chromium was automated. No real screen reader was used.
+- Vercel Firewall, Google quota/budget and key settings were not visible, so SEC-01 records them as unverified, not absent.
+- A first text-zoom probe compounded nested font sizes and was discarded rather than reported.
+- Coverage needed `@vitest/coverage-v8` temporarily symlinked into `node_modules`; the link was removed and `git status` stayed clean.
+
+## Audit reports rewritten for readability — 2026-11-19
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); local Markdown link check.
+
+**What I asked for:** Make the audit reports human readable and not boring. Each section should open with its main point, with the details in a following paragraph, so the point is easy to get.
+
+**What I kept as-is:** TBD - human review required. Technical record: every finding ID, severity, measurement, file/line reference, standard mapping and recommendation from the original audit commit (`9e86f8f`).
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Each report now opens with a "short version" summary and an at-a-glance table with severity markers.
+- Every finding heading states the problem in plain words, followed by a bold **Main point**, a scenario explaining why it matters, the evidence and the fix.
+- Method tables moved to the end. `audit/README.md` gained a "start here" table and the three actions to take first.
+- Two unsupported phrasings were removed rather than restated: a "roughly a third" figure for automated scan coverage and an unmeasured "thousands of times" for language-list fetches.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Gateway hardening from the security audit (SEC-02, SEC-06) — 2026-12-07
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); Vitest; Playwright; curl against a key-less local gateway.
+
+**What I asked for:** "what is that uncomited sectiry bug? is it criticial? is it fixable? if yes, fix now."
+
+**What I kept as-is:** TBD - human review required. Technical record: the owner's uncommitted gateway work (25-second `AbortSignal.timeout` with a 504 `upstream_timeout`, `checkFetchSite`, `checkJsonContentType`, `rejectCrossSite` and the one-hour `LANGUAGES_CACHE_CONTROL`) was kept, including its one-hour cache choice instead of the audit's suggested one day.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- The draft defined the checks but nothing called them yet. Both Vercel Functions now call `rejectCrossSite`, the language Function sends the cache header, and the local `index.mjs` applies the same two checks, as the audit asked.
+- The timeout check used `error instanceof Error`, which is true in Node but false for the test environment's DOMException; it now checks only `error.name === 'TimeoutError'`. A real Node fetch timeout was confirmed to throw a `TimeoutError`.
+- The browser now explains `upstream_timeout` in plain words.
+- Two existing tests failed because they sent no `Content-Type`; they now send JSON. Added tests for 415, 403 on both endpoints, a same-origin request, the cache header and the 504 timeout.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Dropped music symbol and line-level failures — 2026-12-07
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); Vitest; Playwright replay of recorded Google responses against a local production build.
+
+**What I asked for:** "fix the music icon bug".
+
+**What I kept as-is:** TBD - human review required. Technical record: batching, joined speech (ADR-006), redistribution, the strict markup/bracket/music checks, request-level retries and the stop-on-request-failure behavior are unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- `restoreMusicEdges` (`core/srt/markup.ts`) puts back a ♪/♫ that the source has at its start or end but Google's output lacks, inside any formatting tags. It changes nothing else, so a moved symbol or lost bracket still fails.
+- `GoogleTranslate.translateBatch` checks each line separately and returns `{ error }` for a failed line instead of rejecting the whole batch. A wrong count or response shape still rejects the batch.
+- `runJob` treats a line error as its group's failure, keeps translating later batches, and throws at the end, so Retry resends only the unfinished groups.
+- Rejected: auto-filling failed lines with English, and enabling Download with failed cues; both change product rules and were not requested.
+- Tests: the real 2026-12-06 Google output, tags, unchanged cases, per-line failure, kept sibling lines, and continuing after a failed line.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## TLLM per-minute line quota and pacing — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); `curl` against the live gateway; a local script that produced the app's real request bodies; Vitest; Playwright.
+
+**What I asked for:** Find out why production "hangs very lengthy then all requests red", then, after confirming 120 is the console maximum, "just change the code". Also asked whether a 1-minute wait is too long and what Google recommends.
+
+**What I kept as-is:** TBD - human review required. Technical record: the gateway, NMT batching (128 lines), the `rate_limited` 60-second cooldown retry with three attempts, grouping and redistribution are unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Live diagnosis, with the Vercel fork still on `2e8e68b`: the language list and one-line NMT and TLLM requests succeeded. All four NMT batches of the Reviewer Guide sample succeeded. Every 128-line TLLM batch got an immediate 403 `rate_limited`. In one minute, 32 + 64 lines passed and another 64 failed. The owner's saved console page showed "Translation LLM requests per minute" = 120. Google's quota page lists a 900 default and does not define the counting unit; the results fit one count per line. The probes cost under $1 of owner quota.
+- `maxBatchLines()` caps TLLM batches at 120 lines in `estimateTranslation` and `translateBatch`. `LinePacer` keeps a 61-second sliding window of lines sent from the tab, shared by every TLLM provider in it. Before each TLLM attempt it waits until the batch fits and reports the wait through the existing cooldown callback. The UI note now says "continuing at", and the Reviewer Guide mentions the TLLM pause.
+- Rejected: shorter retry delays. Google's quota guidance recommends client-side rate limiting and exponential backoff with jitter but gives no numbers, and AIP-194 warns that retrying quota exhaustion may not help. Retrying sooner inside the same window only adds refused requests. Pacing gives the fastest finish this quota allows.
+- Not solved: the quota is shared by every visitor and each tab sees only its own traffic.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required. Technical record: before the owner's console page was available, I first attributed the limit to a per-minute character cap of about 3.3–4.4k characters. The console showed a line-based quota, and the same measurements fit 120 lines.
