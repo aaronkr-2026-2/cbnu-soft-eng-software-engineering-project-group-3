@@ -824,5 +824,38 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Added `presentation/CODE_WALKTHROUGH.md`, linked from `presentation/README.md`.
 - It is committed with the moved-♪ and partial-download fix, because its download and ♪-repair sections describe that code.
 - Its line links were taken from this branch.
+## Speech opening in the owner's words — 2026-12-10
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5).
+
+**What I asked for:**
+- Slide 1: a simple greeting and a preview (English subtitle in, the same subtitle back in Mongolian).
+- Slide 2: open with "why did I choose to build this", and make the idea "Google Translate was getting good with LLMs, so I just send chunks and paste the results back, easy peasy".
+- Demo: say only that the app shows the translation cost, and explain it later.
+
+**What I kept as-is:** TBD - human review required. Technical record: slides 3 and 5–18 of the speech are unchanged except one connecting line on slide 6.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Slide 1 has no bridge line now, because slide 2 opens with the question.
+- Slide 2 ends with "(Spoiler: it wasn't.)", which leads into the problems later in the talk.
+- The demo no longer quotes 28 cents.
+- Slide 6 opens by recalling the cost the demo showed.
+- The LLM claim is phrased as "I heard": no Google source found earlier names Mongolian, and Google lists Mongolian as experimental for its Translation LLM.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Speech: simpler slides 10 and 17 — 2026-12-10
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5).
+
+**What I asked for:**
+- Slide 10, in my words: Google dropped one music note, the whole batch and so the whole translation failed, my check was too strict, and the fix was to put the note back.
+- Slide 17: shorten the TLLM part, and describe the weak point: understandable but robotic Mongolian, too many words, "like someone who just dropped from the sky".
+
+**What I kept as-is:** TBD - human review required. Technical record: the other slides of the speech are unchanged, and the deck is unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Slide 10 keeps one result line ("461 out of 461, in 3 seconds") because the slide shows it.
+- Slide 17 keeps a one-line pointer to the slide's "toast → toasted bread" example and the Gemini next step.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.

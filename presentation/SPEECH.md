@@ -5,30 +5,25 @@ One section per slide of `SRT Translator - Final Presentation.pptx`. About **11 
 How to read it:
 - *[Italic brackets]* are actions, not words to say.
 - **Bold** words are the ones to stress.
-- The last line of each slide (after ➜) leads into the next slide. Say it, then click.
+- Most slides end with a line (after ➜) that leads into the next slide. Say it, then click.
 
 Every fact here comes from the repository or from the live tests on Dec 6 and Dec 9, 2026.
 
 ---
 
-## 1 · Movie night, in Mongolian *(0:30)*
+## 1 · Movie night, in Mongolian *(0:20)*
 
-*[Point at the two frames.]*
+Hello guys. My project is a **movie subtitle translator**.
 
-The line on the screen says: "**Thank you so much for this opportunity.**"
-That's also my first line today. So: thank you.
-
-Hi, I'm Nyambayar. This is **SRT Translator**.
-You give it an English subtitle file, and it gives you the same file back in another language.
-For my family, that language is **Mongolian**.
-
-On the left is the original English. On the right is the Mongolian my app made. Same scene, same timing.
-
-➜ So why did I build this? It started with a bad movie night.
+Here is a quick preview of what it does.
+*[Point at the left frame.]* First, you give it an **English** subtitle.
+*[Point at the right frame.]* And as a result, you get the subtitle back in the language you prefer. In this case, **Mongolian**.
 
 ---
 
-## 2 · Movie night was a disaster *(0:35)*
+## 2 · Movie night was a disaster *(0:45)*
+
+So why did I choose to build this?
 
 My project category is "**scratch my own itch**". I built it for my own problem.
 
@@ -37,9 +32,10 @@ And streaming services won't have the movie for **weeks**, sometimes **months**.
 
 My parents don't speak English. So they get bored, and they **lose the plot**.
 
-So my idea was simple: don't wait for anyone. Take the English subtitle file, and **translate the file itself**.
+So here was my idea. I heard that Google Translate was getting **really good** since it started using **LLMs**, even for languages like Mongolian.
+So I thought: I just send **small chunks** of text to Google, get the results back, paste them in, and that's it. **Easy peasy.**
 
-➜ Here is that idea, written as a product vision.
+➜ *(Spoiler: it wasn't.)* But first, here is that idea, written as a product vision.
 
 ---
 
@@ -65,7 +61,7 @@ This is the live site.
 1. I open the **Reviewers Guide** and download the example file: 461 subtitle lines from *The Devil Wears Prada 2*, about 22 minutes.
 2. *[Back to translator, drop the file in.]* It says **461 cues loaded**, and the file **stays on this device**.
 3. *[Choose NMT, Mongolian, Adult.]* I choose NMT, Mongolian, and the Adult reading profile: 20 characters per second.
-   Before I start, it shows the **cost**: about 28 cents for this file.
+   Before I start, it shows the **translation cost**. We'll talk about who pays for that later.
 4. *[Start translation.]* And… done. All 461 lines, in a few seconds.
 5. *[Click Edit on one line.]* Every line can be **edited**. When every line is done, **Download** unlocks.
 
@@ -91,7 +87,7 @@ It worked, but it's not an official API, so I couldn't build a real product on i
 
 ## 6 · Who pays for translation? *(0:40)*
 
-This decision changed my whole architecture.
+Remember the cost the demo showed? This is about who pays it, and this decision changed my whole architecture.
 
 **Plan A**, on September 16: every visitor brings their own Google key.
 But then every visitor needs their own Google Cloud **billing account**.
@@ -158,17 +154,15 @@ The split is **approximate**. That's why every line can be reviewed and edited.
 
 ---
 
-## 10 · Testing it on production *(0:35)*
+## 10 · Testing it on production *(0:30)*
 
-On December 6, I tested the live site, the way my Reviewer Guide says.
-The result: **zero out of 461**.
+So, a few days ago, I tested the live site with the Reviewer Guide file.
+Google dropped **one music note**, and the whole batch failed. That means the **whole translation** failed: **zero out of 461**.
 
-Google dropped **one closing music note**. My check was too strict, so it threw away the whole batch, 128 lines, and **stopped**.
+My check was **too strict**, so one small thing could fail the entire process.
+The fix: put the music note back.
 
-The fix: put a dropped music note back, and if one line is still bad, **only that line fails**. The rest keep going.
-
-On December 9, after the fix went live: **461 out of 461**, in 4 requests and **3 seconds**.
-Every timecode stayed exactly the same.
+*[Point at the right screen.]* After the fix: **461 out of 461**, in **3 seconds**.
 
 ➜ Testing was one course topic. Here are the others.
 
@@ -262,16 +256,16 @@ In my repo, `.env` is ignored by git. Only the placeholder names are committed.
 
 ---
 
-## 17 · Fixed this week, and what's next *(0:45)*
+## 17 · Fixed this week, and what's next *(0:40)*
 
 Two problems are **fixed and live** since December 9.
 
 - **The music note bug:** fixed.
-- **TLLM**, the better model, used to fail with "**too many requests**". The reason: Google counts **every line**, and my project allows only **120 TLLM lines a minute**, but the app sent up to 128 at once. Now it sends at most 120 and **waits** between batches. The sample finishes in about three minutes.
+- **TLLM**, the better model, failed with "**too many requests**". Google allows my project only **120 lines a minute**, and the app sent 128 at once. Now it sends **120 and waits**. Fixed.
 
-Two things are still open.
+Two weak points are still open.
 
-- **Quality:** the Mongolian is **understandable, but not natural**. My favorite example: in the movie, someone says "we're… toast", meaning *we're finished*. NMT translated it as "**toasted bread**". *[Pause for the laugh.]* Next, I want to try **Gemini**, and give it the movie's plot.
+- **Quality:** Google Translate gives **understandable** text, but it sounds **robotic**. It uses weird word combinations. Where a Mongolian would say something in two words, it uses four or five. It sounds like someone who just **dropped from the sky** and is trying to blend in with Mongolians. *[Pause for the laugh.]* One example is on the slide: "toast" became "**toasted bread**". Next, I want to try **Gemini**, and give it the movie's plot.
 - **Spending:** there's **no usage limit** yet, so every visitor spends my credit. Next: a per-visitor limit and a budget alert.
 
 ➜ Let me finish where I started.
