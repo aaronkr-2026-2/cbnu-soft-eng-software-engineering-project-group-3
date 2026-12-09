@@ -515,11 +515,18 @@ function Translator({
             <Button
               block
               icon={<DownloadOutlined aria-hidden="true" />}
-              disabled={!app.complete || app.busy}
+              disabled={!app.canDownload}
               onClick={app.download}
             >
               Download translated SRT
             </Button>
+            {app.canDownload && app.untranslatedCount > 0 && (
+              <small className="download-note">
+                {app.untranslatedCount === 1
+                  ? '1 line is not translated. The download keeps it in English.'
+                  : `${app.untranslatedCount} lines are not translated. The download keeps them in English.`}
+              </small>
+            )}
             {translatedCount > 0 && (
               <Button block disabled={app.busy} onClick={app.restart}>
                 Reset translations

@@ -5,6 +5,7 @@ import {
   parseSrt,
   serializeSrt,
   validateOutput,
+  withSourceFallback,
   type Cue,
 } from '../../core/srt/srt';
 import type { Profile } from '../../core/subtitles/subtitles';
@@ -312,10 +313,13 @@ export function useTranslator(model: TranslationModel = 'nmt') {
 
   const complete =
     cues.length > 0 && cues.every((cue) => translations[cue.id] !== undefined);
+  // Download works as soon as at least one cue is translated and no job is
+  // running; cues without a translation keep their original text.
+  const canDownload = !busy && cues.length > 0 && pending.length < cues.length;
   function download() {
-    if (!complete || busy) return;
+    if (!canDownload) return;
     try {
-      const text = serializeSrt(cues, translations);
+      const text = serializeSrt(cues, withSourceFallback(cues, translations));
       const url = URL.createObjectURL(
         new Blob([text], { type: 'application/x-subrip;charset=utf-8' }),
       );
@@ -364,6 +368,8 @@ export function useTranslator(model: TranslationModel = 'nmt') {
     saveEdit,
     restart,
     complete,
+    canDownload,
+    untranslatedCount: pending.length,
     download,
   };
 }

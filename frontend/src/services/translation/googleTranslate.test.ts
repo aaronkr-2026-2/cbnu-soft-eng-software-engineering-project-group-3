@@ -111,6 +111,29 @@ describe('official Google adapter', () => {
       ),
     ).toEqual([{ id: 'cue-19:0', text: "♪ 'Өөр нэг охин дурлачихлаа' ♪" }]);
   });
+  it('accepts a song line whose closing ♪ Google moved mid-line (real Dec 10, 2026 output)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        response({
+          data: {
+            translations: [
+              { translatedText: '♪ Гол мөрөн бүр... ♪ гэдэгт би итгэдэг' },
+            ],
+          },
+        }),
+      ),
+    );
+    expect(
+      await new GoogleTranslate('nmt').translateBatch(
+        [{ id: 'cue-241:0', text: '♪ I believe that every river... ♪' }],
+        'mn',
+        signal(),
+      ),
+    ).toEqual([
+      { id: 'cue-241:0', text: '♪ Гол мөрөн бүр... гэдэгт би итгэдэг ♪' },
+    ]);
+  });
   it('keeps the good lines when one line loses a sound bracket', async () => {
     vi.stubGlobal(
       'fetch',

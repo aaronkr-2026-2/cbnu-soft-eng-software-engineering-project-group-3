@@ -92,6 +92,20 @@ export function serializeSrt(
   );
 }
 
+/**
+ * Every cue's text for download: its translation, or the original line when
+ * it was never translated (failed or not reached yet). The file stays a
+ * complete SRT; untranslated lines just stay in English.
+ */
+export function withSourceFallback(
+  cues: Cue[],
+  translations: Readonly<Record<string, string>>,
+): Record<string, string> {
+  return Object.fromEntries(
+    cues.map((cue) => [cue.id, translations[cue.id] ?? cue.text]),
+  );
+}
+
 export function outputFilename(filename: string, language: string): string {
   const basename = [...filename.replace(/\.srt$/i, '')]
     .map((character) =>

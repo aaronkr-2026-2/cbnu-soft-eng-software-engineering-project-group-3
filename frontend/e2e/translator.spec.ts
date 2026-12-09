@@ -537,9 +537,23 @@ test('partial failure retries only pending cues and preserves edits', async ({
       exact: false,
     }),
   ).toBeVisible();
+  // A partial result can be downloaded; the untranslated cue keeps its English text.
   await expect(
-    page.getByRole('button', { name: 'Download translated SRT' }),
-  ).toBeDisabled();
+    page.getByText(
+      '1 line is not translated. The download keeps it in English.',
+      { exact: true },
+    ),
+  ).toBeVisible();
+  const partialDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download translated SRT' }).click();
+  const partial = await readFile(
+    (await (await partialDownload).path())!,
+    'utf8',
+  );
+  expect(partial).toContain('7\n00:00:01,000 --> 00:00:05,000\nБаяртай.\n');
+  expect(partial).toContain(
+    '12\n00:00:06,000 --> 00:00:09,000\nGoodbye. Goodbye.',
+  );
   await expect(page.locator('.job-summary dd').last()).toHaveText('2');
   await page.getByRole('button', { name: 'Edit cue 7', exact: true }).click();
   await page

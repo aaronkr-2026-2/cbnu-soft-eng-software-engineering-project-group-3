@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { parseSrt, serializeSrt, outputFilename } from './srt';
+import {
+  parseSrt,
+  serializeSrt,
+  outputFilename,
+  withSourceFallback,
+} from './srt';
 import {
   decodeEntities,
   plainText,
@@ -100,6 +105,19 @@ describe('cue-preserving SRT domain', () => {
     ));
 });
 
+describe('partial download', () => {
+  it('keeps the original text of untranslated cues, so the SRT stays complete', () => {
+    const cues = parseSrt(source);
+    const text = serializeSrt(
+      cues,
+      withSourceFallback(cues, { [cues[0].id]: 'Сайн уу.' }),
+    );
+    expect(text).toBe(
+      '7\n00:00:01,000 --> 00:00:04,000\nСайн уу.\n\n12\n00:00:05,000 --> 00:00:06,500\nGoodbye.\n',
+    );
+  });
+});
+
 describe('restoring dropped music symbols', () => {
   it('puts back a closing ♪ that Google dropped (real Dec 6, 2026 output)', () =>
     expect(
@@ -112,6 +130,19 @@ describe('restoring dropped music symbols', () => {
     expect(restoreMusicEdges('<i>♫ La la la ♫</i>', '<i>Ла ла ла</i>')).toBe(
       '<i>♫ Ла ла ла ♫</i>',
     ));
+  it('moves a closing ♪ that Google put mid-line back to the end (real Dec 10, 2026 output)', () =>
+    expect(
+      restoreMusicEdges(
+        '♪ I believe that every river... ♪',
+        '♪ Гол мөрөн бүр... ♪ гэдэгт би итгэдэг',
+      ),
+    ).toBe('♪ Гол мөрөн бүр... гэдэгт би итгэдэг ♪'));
+  it('moves a misplaced opening ♪ back to the start, inside tags', () => {
+    expect(restoreMusicEdges('♪ La la', 'Ла ♪ ла')).toBe('♪ Ла ла');
+    expect(
+      restoreMusicEdges('<i>♪ I believe ♪</i>', '<i>♪ Би ♪ итгэдэг</i>'),
+    ).toBe('<i>♪ Би итгэдэг ♪</i>');
+  });
   it('leaves complete, plain and empty output unchanged', () => {
     expect(restoreMusicEdges('♪ La ♪', '♪ Ла ♪')).toBe('♪ Ла ♪');
     expect(restoreMusicEdges('Hello.', 'Сайн уу.')).toBe('Сайн уу.');

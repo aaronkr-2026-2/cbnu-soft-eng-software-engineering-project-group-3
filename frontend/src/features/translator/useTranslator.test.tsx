@@ -47,6 +47,7 @@ describe('translator state', () => {
     expect(result.current.cues).toHaveLength(1);
     expect(result.current.canStart).toBe(false);
     expect(result.current.complete).toBe(false);
+    expect(result.current.canDownload).toBe(false);
   });
   it('ignores a stale file read after another file is loaded', async () => {
     const slow = deferred<ArrayBuffer>();

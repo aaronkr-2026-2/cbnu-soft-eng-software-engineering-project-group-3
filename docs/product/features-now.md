@@ -27,7 +27,7 @@ Updated: 2026-10-08. This is the lecture's **click-through inventory**, checked 
 | F-21 | Follow the active cue or return to it after scrolling. | PF-06 |
 | F-22 | Flag line, CPS and capacity warnings. | PF-07 |
 | F-23 | Edit and save a translation locally. | PF-08 |
-| F-24 | Download only a complete valid SRT. | PF-09 |
+| F-24 | Download a complete SRT: translated cues, plus any untranslated cue in its original text (2026-12-10). | PF-09 |
 
 Earlier labels F-25 (virtualization) and F-26 (automated checks) describe **engineering evidence**, not separate user features. Virtualization supports PF-06; tests support confidence across features. This correction is recorded in the [creep audit](creep-audit.md), not presented as removed runtime behavior.
 

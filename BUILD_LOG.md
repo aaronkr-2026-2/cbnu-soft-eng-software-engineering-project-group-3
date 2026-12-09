@@ -395,3 +395,13 @@ Not yet deployed or re-tested live with real TLLM traffic.
 | Deck QA (`validate.py --original`, LibreOffice render of all 18 slides) | Validation passed. Every changed slide was inspected for overflow and fixed. |
 
 The two live runs cost about $0.56 of owner credit at list price. Translation quality was not judged.
+
+## 2026-12-10 — Moved ♪ repair and partial download
+
+| Command/check | Outcome |
+| --- | --- |
+| Live reproduction: cue 241 of the owner's Leviticus SRT through the app's adapter and the live gateway (NMT → Mongolian) | Before: Google returned `♪ Гол мөрөн бүр... ♪ гэдэгт би итгэдэг`, and the line failed. After the fix, the same answer is accepted as `♪ Гол мөрөн бүр... гэдэгт би итгэдэг ♪`. |
+| `npm run format:check`, `npm run check` | Passed: typecheck, zero-warning lint, 128 Vitest tests (124 before), build (existing >500 kB chunk warning), and links across 51 Markdown files. |
+| `npm run test:e2e`, `npm run check:build` | All 18 Chromium workflows passed. The partial-failure flow now downloads and checks both cues. The build scan passed. |
+
+Not yet deployed.

@@ -173,7 +173,8 @@ export function ReviewerGuide({ busy }: { busy: boolean }) {
                 file pauses about a minute between batches; NMT does not. If a
                 quota cooldown appears, wait until the time it shows, or cancel.
                 After a failure, Retry translation keeps completed cues and
-                saved edits.
+                saved edits. You can also download what’s done; untranslated
+                lines stay in English.
               </Paragraph>
             </li>
           </ol>
