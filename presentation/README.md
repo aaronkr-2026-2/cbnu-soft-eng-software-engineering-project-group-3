@@ -6,6 +6,7 @@ This folder holds the deck for the Software Engineering final: the rehearsal on 
 | --- | --- |
 | `SRT Translator - Final Presentation.pptx` | The current deck: 18 slides, about 11 minutes with the speaker notes and the live demo. |
 | `SPEECH.md` | A spoken script, slide by slide. Each slide ends with a line that leads into the next, and the demo slide has a fallback if the internet fails. |
+| `CODE_WALKTHROUGH.md` | Onboarding-style explanation of the code for the walkthrough: where it starts, what happens when, the reason behind the odd-looking patterns, and a one-line answer for each main file. |
 | `previous-conversation/` | **Local only, git-ignored**, because it holds personal paths and data. It contains:<ul><li>`transcript.md`: a readable export of the Claude Code session that drafted the deck.</li><li>`raw/`: the original session files.</li><li>`memory-snapshot/`: that session's memory notes.</li><li>The Dec 7 draft, before the Dec 9 edits.</li></ul> |
 
 ## What happened in the previous conversation (Dec 6–8, 2026)

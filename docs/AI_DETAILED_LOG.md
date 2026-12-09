@@ -811,3 +811,18 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - **Tests:** unit tests for the real moved-♪ answer, a moved opening ♪, tags, the fallback serializer and the hook flag. The browser test for a partial failure now downloads and checks both cues.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required. Technical record: the Dec 7 repair assumed Google only drops edge ♪ symbols; it did not consider a moved one.
+
+## Code walkthrough guide — 2026-12-10
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); local source reading.
+
+**What I asked for:** Explain the code as a senior developer onboarding a fresh graduate (where it starts, what happens when), then "save the code explaination to the seperate file baside the speech file".
+
+**What I kept as-is:** TBD - human review required. Technical record: the explanation given in the conversation, with the same sections and wording.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Added `presentation/CODE_WALKTHROUGH.md`, linked from `presentation/README.md`.
+- It is committed with the moved-♪ and partial-download fix, because its download and ♪-repair sections describe that code.
+- Its line links were taken from this branch.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

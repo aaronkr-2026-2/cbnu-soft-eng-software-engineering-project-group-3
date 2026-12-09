@@ -51,3 +51,4 @@ Short, professor-readable record of AI-assisted work. Detailed evidence, command
 - 2026-12-09 — Wrote a simple slide-by-slide speech for the final presentation, using only facts already checked for the deck, and saved it next to the deck as `presentation/SPEECH.md`.
 - 2026-12-09 — Added the GitHub repository link and a QR code to the last slide for the professor's code walkthrough. Both QR codes were decoded to confirm their URLs, and the speech now introduces the walkthrough.
 - 2026-12-10 — Fixed the one line that blocked a 763-cue movie: Google moved a song's closing ♪ to the middle (Mongolian puts the verb last), so the app now moves it back. Download also no longer waits for every line: untranslated lines stay in English. Not yet deployed.
+- 2026-12-10 — Saved the "senior dev onboarding" explanation of the code as `presentation/CODE_WALKTHROUGH.md`, next to the speech, with links to the exact lines, to prepare for the code walkthrough.
