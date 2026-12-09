@@ -154,17 +154,15 @@ The split is **approximate**. That's why every line can be reviewed and edited.
 
 ---
 
-## 10 · Testing it on production *(0:35)*
+## 10 · Testing it on production *(0:30)*
 
-On December 6, I tested the live site, the way my Reviewer Guide says.
-The result: **zero out of 461**.
+So, a few days ago, I tested the live site with the Reviewer Guide file.
+Google dropped **one music note**, and the whole batch failed. That means the **whole translation** failed: **zero out of 461**.
 
-Google dropped **one closing music note**. My check was too strict, so it threw away the whole batch, 128 lines, and **stopped**.
+My check was **too strict**, so one small thing could fail the entire process.
+The fix: put the music note back.
 
-The fix: put a dropped music note back, and if one line is still bad, **only that line fails**. The rest keep going.
-
-On December 9, after the fix went live: **461 out of 461**, in 4 requests and **3 seconds**.
-Every timecode stayed exactly the same.
+*[Point at the right screen.]* After the fix: **461 out of 461**, in **3 seconds**.
 
 ➜ Testing was one course topic. Here are the others.
 
@@ -258,16 +256,16 @@ In my repo, `.env` is ignored by git. Only the placeholder names are committed.
 
 ---
 
-## 17 · Fixed this week, and what's next *(0:45)*
+## 17 · Fixed this week, and what's next *(0:40)*
 
 Two problems are **fixed and live** since December 9.
 
 - **The music note bug:** fixed.
-- **TLLM**, the better model, used to fail with "**too many requests**". The reason: Google counts **every line**, and my project allows only **120 TLLM lines a minute**, but the app sent up to 128 at once. Now it sends at most 120 and **waits** between batches. The sample finishes in about three minutes.
+- **TLLM**, the better model, failed with "**too many requests**". Google allows my project only **120 lines a minute**, and the app sent 128 at once. Now it sends **120 and waits**. Fixed.
 
-Two things are still open.
+Two weak points are still open.
 
-- **Quality:** the Mongolian is **understandable, but not natural**. My favorite example: in the movie, someone says "we're… toast", meaning *we're finished*. NMT translated it as "**toasted bread**". *[Pause for the laugh.]* Next, I want to try **Gemini**, and give it the movie's plot.
+- **Quality:** Google Translate gives **understandable** text, but it sounds **robotic**. It uses weird word combinations. Where a Mongolian would say something in two words, it uses four or five. It sounds like someone who just **dropped from the sky** and is trying to blend in with Mongolians. *[Pause for the laugh.]* One example is on the slide: "toast" became "**toasted bread**". Next, I want to try **Gemini**, and give it the movie's plot.
 - **Spending:** there's **no usage limit** yet, so every visitor spends my credit. Next: a per-visitor limit and a budget alert.
 
 ➜ Let me finish where I started.

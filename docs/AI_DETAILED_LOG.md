@@ -843,3 +843,19 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - The LLM claim is phrased as "I heard": no Google source found earlier names Mongolian, and Google lists Mongolian as experimental for its Translation LLM.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Speech: simpler slides 10 and 17 — 2026-12-10
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5).
+
+**What I asked for:**
+- Slide 10, in my words: Google dropped one music note, the whole batch and so the whole translation failed, my check was too strict, and the fix was to put the note back.
+- Slide 17: shorten the TLLM part, and describe the weak point: understandable but robotic Mongolian, too many words, "like someone who just dropped from the sky".
+
+**What I kept as-is:** TBD - human review required. Technical record: the other slides of the speech are unchanged, and the deck is unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Slide 10 keeps one result line ("461 out of 461, in 3 seconds") because the slide shows it.
+- Slide 17 keeps a one-line pointer to the slide's "toast → toasted bread" example and the Gemini next step.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
