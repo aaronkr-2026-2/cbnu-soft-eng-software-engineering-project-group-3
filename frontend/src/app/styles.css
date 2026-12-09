@@ -332,6 +332,12 @@ a {
   margin-bottom: 6px;
   color: var(--muted);
 }
+.download-note {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
 .sidebar-actions {
   flex: 0 0 auto;
   margin-top: auto;

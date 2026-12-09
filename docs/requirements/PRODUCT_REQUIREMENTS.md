@@ -74,7 +74,7 @@ The language catalogue comes from Basic v2 NMT language discovery. It is not ind
 | FR-043 | Report line length, number of lines, CPS and capacity violations. | Quality tests. |
 | FR-044 | Never retime automatically. | Exact original time strings survive export. |
 | FR-045 | Allow manual repair; warn that multi-cue redistribution requires review. | Review notice and saved output. |
-| FR-050 | Download enabled only when all cues have valid output and translation is not running. | Complete/incomplete/failed job tests. |
+| FR-050 | Download is enabled when translation is not running and at least one cue has valid output. Cues without a translation keep their original text, so the downloaded SRT is always complete (owner decision 2026-12-10; replaces complete-only download). | Partial-download unit and browser tests; complete/failed/cancelled job tests. |
 | FR-051 | UTF-8 output retains cue order/index/times, intentional line breaks and saved edits. | Serialized/golden output tests. |
 | FR-052 | Output filename includes the source basename and target-language code. | Filename tests. |
 

@@ -126,19 +126,40 @@ export function decodeEntities(text: string): string {
 
 const MUSIC_SYMBOL = /^[♪♫]$/u;
 
+function musicCount(text: string): number {
+  return plainText(text).match(/[♪♫]/gu)?.length ?? 0;
+}
+
+/** Remove one ♪/♫ at `index`, leaving one space between the words around it. */
+function removeSymbolAt(text: string, index: number): string {
+  const left = text.slice(0, index).replace(/[ \t]+$/, '');
+  const right = text.slice(index + 1).replace(/^[ \t]+/, '');
+  return left && right ? `${left} ${right}` : left + right;
+}
+
 /**
- * Google sometimes drops the ♪ at the start or end of a song line, for example
- * "♪ 'Nother girl falls in love ♪" came back without its closing ♪.
- * Put back only a missing edge symbol, inside any <i>/<b>/<u> tags. Any other
- * change (a moved symbol, a lost [bracket]) is still caught by validation.
+ * Google sometimes drops or moves the ♪ at the start or end of a song line:
+ * - "♪ 'Nother girl falls in love ♪" came back without its closing ♪ (dropped);
+ * - "♪ I believe that every river... ♪" came back as
+ *   "♪ Гол мөрөн бүр... ♪ гэдэгт би итгэдэг": Mongolian puts the verb last, so
+ *   the closing ♪ landed mid-line (moved).
+ * A dropped edge symbol is added back; a moved one (same count as the source)
+ * is taken out of the middle and put back at the edge. Both happen inside any
+ * <i>/<b>/<u> tags. Anything else, such as a lost [bracket], still fails
+ * validation.
  */
 export function restoreMusicEdges(source: string, translated: string): string {
   const original = plainText(source).trim();
-  const result = plainText(translated).trim();
-  if (!original || !result) return translated;
+  if (!original || !plainText(translated).trim()) return translated;
+  const expected = musicCount(source);
   let text = translated;
   const first = original[0];
-  if (MUSIC_SYMBOL.test(first) && !MUSIC_SYMBOL.test(result[0])) {
+  if (
+    MUSIC_SYMBOL.test(first) &&
+    !MUSIC_SYMBOL.test(plainText(text).trim()[0])
+  ) {
+    if (musicCount(text) >= expected)
+      text = removeSymbolAt(text, text.search(/[♪♫]/u));
     const start = /^(?:\s|<[^>]*>)*/.exec(text)![0].length;
     text = `${text.slice(0, start)}${first} ${text.slice(start)}`;
   }
@@ -146,8 +167,13 @@ export function restoreMusicEdges(source: string, translated: string): string {
   if (
     original.length > 1 &&
     MUSIC_SYMBOL.test(last) &&
-    !MUSIC_SYMBOL.test(result.at(-1)!)
+    !MUSIC_SYMBOL.test(plainText(text).trim().at(-1)!)
   ) {
+    if (musicCount(text) >= expected)
+      text = removeSymbolAt(
+        text,
+        Math.max(text.lastIndexOf('♪'), text.lastIndexOf('♫')),
+      );
     const end = text.length - /(?:\s|<[^>]*>)*$/.exec(text)![0].length;
     text = `${text.slice(0, end)} ${last}${text.slice(end)}`;
   }

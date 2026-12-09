@@ -788,3 +788,41 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - **Notes and speech:** updated slide 18's speaker notes and `presentation/SPEECH.md` to introduce the walkthrough.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Moved ♪ and partial download — 2026-12-10
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); the app's own grouping and adapter code run against the live gateway; Vitest; Playwright.
+
+**What I asked for:** "this one line failed so i cant download the rest of the file … make the download button available with the currently translated lines but on download stitch the untranslated part as is from original file … Also investigate why this line failed. its using NMT".
+
+**What I kept as-is:** TBD - human review required. Technical record:
+- The structure check itself is unchanged: brackets and ♪ order must still match.
+- Line-level failure isolation, Retry, and the complete-download behavior are unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- **Cause:** the owner's Leviticus SRT cue 241 is the only song line with a closing ♪. Sent through the live gateway exactly as the app sends it (`♪ I believe that every river... ♪`), NMT returned `♪ Гол мөрөн бүр... ♪ гэдэгт би итгэдэг`. The closing ♪ was moved, not dropped. `restoreMusicEdges` appended a third ♪, and validation rejected the line.
+- **♪ fix:** when an edge symbol is missing but the line has at least as many symbols as the source, the misplaced symbol is moved back to the edge instead of being duplicated. Re-sent live, the line now passes as `♪ Гол мөрөн бүр... гэдэгт би итгэдэг ♪`.
+- **Partial download:**
+  - `canDownload` (no running job, at least one translated cue) replaces the complete-only rule.
+  - `withSourceFallback` fills untranslated cues with their original text, so `serializeSrt` still writes every cue.
+  - A sidebar note says how many lines stay in English, and the Reviewer Guide mentions it.
+  - FR-050, US-09, F-24, ARCHITECTURE, the frontend mechanism doc and the formatting spec were updated.
+- **Rejected:** enabling Download with zero translated cues, because it would only re-download the source.
+- **Tests:** unit tests for the real moved-♪ answer, a moved opening ♪, tags, the fallback serializer and the hook flag. The browser test for a partial failure now downloads and checks both cues.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required. Technical record: the Dec 7 repair assumed Google only drops edge ♪ symbols; it did not consider a moved one.
+
+## Code walkthrough guide — 2026-12-10
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); local source reading.
+
+**What I asked for:** Explain the code as a senior developer onboarding a fresh graduate (where it starts, what happens when), then "save the code explaination to the seperate file baside the speech file".
+
+**What I kept as-is:** TBD - human review required. Technical record: the explanation given in the conversation, with the same sections and wording.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Added `presentation/CODE_WALKTHROUGH.md`, linked from `presentation/README.md`.
+- It is committed with the moved-♪ and partial-download fix, because its download and ♪-repair sections describe that code.
+- Its line links were taken from this branch.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

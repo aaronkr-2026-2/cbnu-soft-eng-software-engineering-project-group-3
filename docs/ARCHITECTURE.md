@@ -58,7 +58,7 @@ flowchart LR
 - Groups continuing speech, prepares translation batches and estimates characters, requests and list-price cost.
 - Sends batches one at a time to the gateway, shows progress, elapsed time and attempts, and supports cancel and retry.
 - Validates every response, places translated text back into the original cues, wraps lines and flags readability problems.
-- Shows original and translated cues side by side, allows edits, and enables download only when every cue is complete and valid.
+- Shows original and translated cues side by side, allows edits, and enables download once at least one cue is translated and no job is running. Untranslated cues keep their original text in the file.
 
 ### Backend (Gateway Layer)
 
@@ -134,7 +134,7 @@ The subtitle domain code (`core/`) does not import React or network code. Google
 
 1. Original and translated cues appear side by side with index, timecode, status and readability warnings.
 2. The user can edit a translated cue and save it; the edit is marked and kept.
-3. Download is enabled only when every cue has valid output and no job is running.
+3. Download is enabled when no job is running and at least one cue has valid output. Failed or unreached cues keep their original text, so the file is still a complete SRT, and the sidebar says how many lines stay in English.
 4. The downloaded file keeps the original cue order, indexes and timecodes and is named `<original-name>.<language>.srt`.
 
 ## 5. Data Management
