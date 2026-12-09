@@ -373,3 +373,14 @@ Full-suite results for this branch are recorded in the music-symbol entry below.
 | Local production build + the four recorded real Google NMT responses from the 2026-12-06 live run (Reviewer Guide sample, Mongolian; no request sent to Google) | Adult and Children both completed 461/461 with Download enabled; all four request bodies matched the recording. The previously failing line reads `♪ 'Өөр нэг охин дурлачихлаа' ♪`. |
 
 Not yet deployed; the live site still runs the old code until this branch is merged and Vercel redeploys.
+
+## 2026-12-09 — TLLM 120-line batches and per-minute pacing
+
+| Command/check | Outcome |
+| --- | --- |
+| Live probes against the deployed gateway (`2e8e68b`) | Languages and NMT healthy, with all four sample batches at 0.5–1.6 s. TLLM 128-line batch: immediate 403 `rate_limited`, repeatable. TLLM 32 + 64 lines in one minute passed, and a further 64 were refused. |
+| Local batch plan for the Reviewer Guide sample (TLLM, Korean) | 120 + 120 + 120 + 43 lines; roughly 3 minutes including pacing. |
+| `npm run format:check`, `npm run check` | Passed: typecheck, zero-warning lint, 124 Vitest tests in nine files (119 before; new tests cover pacer arithmetic, a paced TLLM wait, unpaced NMT, the 121-line rejection and 120-line TLLM batches), build (existing >500 kB chunk warning) and links across 51 Markdown files. |
+| `npm run test:e2e`, `npm run check:build` | Passed all 18 mocked Chromium workflows; build scan passed. |
+
+Not yet deployed or re-tested live with real TLLM traffic.

@@ -704,3 +704,19 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Tests: the real 2026-12-06 Google output, tags, unchanged cases, per-line failure, kept sibling lines, and continuing after a failed line.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## TLLM per-minute line quota and pacing — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); `curl` against the live gateway; a local script that produced the app's real request bodies; Vitest; Playwright.
+
+**What I asked for:** Find out why production "hangs very lengthy then all requests red", then, after confirming 120 is the console maximum, "just change the code". Also asked whether a 1-minute wait is too long and what Google recommends.
+
+**What I kept as-is:** TBD - human review required. Technical record: the gateway, NMT batching (128 lines), the `rate_limited` 60-second cooldown retry with three attempts, grouping and redistribution are unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Live diagnosis, with the Vercel fork still on `2e8e68b`: the language list and one-line NMT and TLLM requests succeeded. All four NMT batches of the Reviewer Guide sample succeeded. Every 128-line TLLM batch got an immediate 403 `rate_limited`. In one minute, 32 + 64 lines passed and another 64 failed. The owner's saved console page showed "Translation LLM requests per minute" = 120. Google's quota page lists a 900 default and does not define the counting unit; the results fit one count per line. The probes cost under $1 of owner quota.
+- `maxBatchLines()` caps TLLM batches at 120 lines in `estimateTranslation` and `translateBatch`. `LinePacer` keeps a 61-second sliding window of lines sent from the tab, shared by every TLLM provider in it. Before each TLLM attempt it waits until the batch fits and reports the wait through the existing cooldown callback. The UI note now says "continuing at", and the Reviewer Guide mentions the TLLM pause.
+- Rejected: shorter retry delays. Google's quota guidance recommends client-side rate limiting and exponential backoff with jitter but gives no numbers, and AIP-194 warns that retrying quota exhaustion may not help. Retrying sooner inside the same window only adds refused requests. Pacing gives the fastest finish this quota allows.
+- Not solved: the quota is shared by every visitor and each tab sees only its own traffic.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required. Technical record: before the owner's console page was available, I first attributed the limit to a per-minute character cap of about 3.3–4.4k characters. The console showed a line-based quota, and the same measurements fit 120 lines.
