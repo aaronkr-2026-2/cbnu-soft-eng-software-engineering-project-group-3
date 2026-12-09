@@ -12,6 +12,7 @@
 | [audits/](audits/CODE_AUDIT_2026-10-08.md) | Code/deployment audit and [English → Mongolian quality spot check](audits/MONGOLIAN_SUBTITLE_REVIEW_2026-10-09.md). |
 | [Root audit/ folder](../audit/README.md) | 2026-11-19 accessibility (WCAG 2.2 AA), security (OWASP) and code-quality audits with evidence and prioritized fixes. |
 | [Root security audit](../SECURITY_AUDIT.md) | Dated public-source/history/privacy review, accepted identity disclosures and open security findings. |
+| [Root presentation/ folder](../presentation/README.md) | Final-presentation deck, its Dec 9 fact check, and a summary of the Claude session that drafted it. The raw transcript stays local and git-ignored. |
 | [mvp/](mvp/srt-translator-beta-3.html) | Unmodified original MVP archive; never use its undocumented endpoint in production. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) · [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) | Current architecture and working rules. |
 | [AI_DETAILED_LOG.md](AI_DETAILED_LOG.md) | Detailed AI assistance evidence; brief index stays at repository root. |

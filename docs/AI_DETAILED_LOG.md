@@ -720,3 +720,71 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Not solved: the quota is shared by every visitor and each tab sees only its own traffic.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required. Technical record: before the owner's console page was available, I first attributed the limit to a per-minute character cap of about 3.3–4.4k characters. The console showed a line-based quota, and the same measurements fit 120 lines.
+
+## Final-presentation deck update and fact check — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); GitHub CLI; Playwright Chromium against the live site; python-pptx and LibreOffice for editing and rendering the deck.
+
+**What I asked for:**
+- Merge the fix branch and sync the personal fork so Vercel deploys.
+- Copy the earlier Claude session that drafted the final-presentation deck into a separate folder and remember it.
+- Edit the deck:
+  - new slide 1 frames;
+  - slide 2 story ("scratch my own itch");
+  - a small-audience section on slide 3;
+  - a "Quick live demo" slide;
+  - remove the MVP's placeholder Gemini;
+  - a "first prompt is the project plan" trick;
+  - a slide listing my rules;
+  - mark the ♪ and "too many requests" problems fixed.
+- Re-check every slide against the code.
+
+**What I kept as-is:** TBD - human review required. Technical record:
+- The deck's design.
+- The slides that the fact check confirmed: MVP numbers, ADR dates, personas and stories, grouping rule, `.env` handling.
+- Slide 8's dated Dec 6 Mongolian output, which the earlier session's live-test log confirms.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- **Deployment:** PR #27 was merged and the fork synced.
+- **Live re-tests:** NMT and TLLM both reached 461/461.
+- **Deck:** went from 16 to 18 slides, with the corrections listed in `presentation/README.md`: the simulated result is now the live result, 124 unit tests, the CI trigger wording, the AI-tool date ranges, and the batch limits.
+- **Wording:**
+  - "No subtitles" became "No subtitles yet", because the app relies on the English SRT.
+  - A rule from AGENTS.md, keep translation off until limits exist, was left off the rules slide and flagged for the owner, because production currently breaks it (SEC-01).
+- **Transcript privacy:** the raw transcript is git-ignored because the repository is public.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Final-presentation speech — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); the deck, the repository and the Dec 6 and Dec 9 live-test results.
+
+**What I asked for:** "give me simple, interesting, cohesive and coherent between slides speech for slide by slide and save it beside the ppt."
+
+**What I kept as-is:** TBD - human review required. Technical record: the deck itself is unchanged, including its existing speaker notes.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Added `presentation/SPEECH.md`: 18 sections, about 11 minutes, one bridge line per slide, and a fallback for the live demo.
+- The facts come from the checked deck and the code: the UI shows a $0.2790 estimate for the sample with NMT, the picker labels match the app, and cues 65–69 show that "toast" means "we're finished".
+- Left out the unconfirmed "60–70% understandable" estimate.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Repository link and QR code on the last slide — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); python-pptx; segno (QR encoder); OpenCV QR decoder; LibreOffice for the render check.
+
+**What I asked for:** "professor wanted to code walkthrough and add the link to github repo at the end of the slides. add hyerlink and qr code for github repo"
+
+**What I kept as-is:** TBD - human review required. Technical record: slides 1–17, the app QR code and the last slide's style are unchanged.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- **Slide 18 additions:**
+  - a "Code walkthrough: the source is on GitHub" line;
+  - the full repository URL as a clickable link;
+  - a second QR card for the repository, matching the app's card.
+- **Clickable items:** both QR images and both URLs. The text links keep their mint colour on the black slide (the PowerPoint 2019+ hyperlink-colour extension).
+- **QR check:** before publishing, both codes were decoded: the app code gives `https://srt-translator-tawny.vercel.app` and the repo code the repository URL.
+- **Notes and speech:** updated slide 18's speaker notes and `presentation/SPEECH.md` to introduce the walkthrough.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
