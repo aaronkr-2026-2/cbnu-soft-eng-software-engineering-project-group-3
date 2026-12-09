@@ -720,3 +720,37 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Not solved: the quota is shared by every visitor and each tab sees only its own traffic.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required. Technical record: before the owner's console page was available, I first attributed the limit to a per-minute character cap of about 3.3–4.4k characters. The console showed a line-based quota, and the same measurements fit 120 lines.
+
+## Final-presentation deck update and fact check — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); GitHub CLI; Playwright Chromium against the live site; python-pptx and LibreOffice for editing and rendering the deck.
+
+**What I asked for:**
+- Merge the fix branch and sync the personal fork so Vercel deploys.
+- Copy the earlier Claude session that drafted the final-presentation deck into a separate folder and remember it.
+- Edit the deck:
+  - new slide 1 frames;
+  - slide 2 story ("scratch my own itch");
+  - a small-audience section on slide 3;
+  - a "Quick live demo" slide;
+  - remove the MVP's placeholder Gemini;
+  - a "first prompt is the project plan" trick;
+  - a slide listing my rules;
+  - mark the ♪ and "too many requests" problems fixed.
+- Re-check every slide against the code.
+
+**What I kept as-is:** TBD - human review required. Technical record:
+- The deck's design.
+- The slides that the fact check confirmed: MVP numbers, ADR dates, personas and stories, grouping rule, `.env` handling.
+- Slide 8's dated Dec 6 Mongolian output, which the earlier session's live-test log confirms.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- **Deployment:** PR #27 was merged and the fork synced.
+- **Live re-tests:** NMT and TLLM both reached 461/461.
+- **Deck:** went from 16 to 18 slides, with the corrections listed in `presentation/README.md`: the simulated result is now the live result, 124 unit tests, the CI trigger wording, the AI-tool date ranges, and the batch limits.
+- **Wording:**
+  - "No subtitles" became "No subtitles yet", because the app relies on the English SRT.
+  - A rule from AGENTS.md, keep translation off until limits exist, was left off the rules slide and flagged for the owner, because production currently breaks it (SEC-01).
+- **Transcript privacy:** the raw transcript is git-ignored because the repository is public.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

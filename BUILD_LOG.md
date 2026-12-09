@@ -384,3 +384,14 @@ Not yet deployed; the live site still runs the old code until this branch is mer
 | `npm run test:e2e`, `npm run check:build` | Passed all 18 mocked Chromium workflows; build scan passed. |
 
 Not yet deployed or re-tested live with real TLLM traffic.
+
+## 2026-12-09 — Live re-test after PR #27 and presentation fact check
+
+| Command/check | Outcome |
+| --- | --- |
+| PR #27 CI (`verify`), merge, fork sync | CI passed in 2m6s; merged as `d4d7904`. The fork fast-forwarded, Vercel reported success, and the live `index-DqC2qMP2.js` matched a local build of `main`. |
+| Live Playwright run, Reviewer Guide sample → Mongolian, NMT | 461/461 in 3 s; 4 requests, all HTTP 200. The download kept every index and timecode. |
+| Live Playwright run, same sample, TLLM | 461/461 in 3 min 4 s; 4 requests, all HTTP 200, and the pacing cooldown was shown. The download kept every index and timecode and matched the owner's own TLLM file on all 461 cues. |
+| Deck QA (`validate.py --original`, LibreOffice render of all 18 slides) | Validation passed. Every changed slide was inspected for overflow and fixed. |
+
+The two live runs cost about $0.56 of owner credit at list price. Translation quality was not judged.
