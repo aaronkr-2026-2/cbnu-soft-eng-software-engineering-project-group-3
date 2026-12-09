@@ -754,3 +754,18 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - **Transcript privacy:** the raw transcript is git-ignored because the repository is public.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Final-presentation speech — 2026-12-09
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); the deck, the repository and the Dec 6 and Dec 9 live-test results.
+
+**What I asked for:** "give me simple, interesting, cohesive and coherent between slides speech for slide by slide and save it beside the ppt."
+
+**What I kept as-is:** TBD - human review required. Technical record: the deck itself is unchanged, including its existing speaker notes.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- Added `presentation/SPEECH.md`: 18 sections, about 11 minutes, one bridge line per slide, and a fallback for the live demo.
+- The facts come from the checked deck and the code: the UI shows a $0.2790 estimate for the sample with NMT, the picker labels match the app, and cues 65–69 show that "toast" means "we're finished".
+- Left out the unconfirmed "60–70% understandable" estimate.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.
