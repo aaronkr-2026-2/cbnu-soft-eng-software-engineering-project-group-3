@@ -5,30 +5,25 @@ One section per slide of `SRT Translator - Final Presentation.pptx`. About **11 
 How to read it:
 - *[Italic brackets]* are actions, not words to say.
 - **Bold** words are the ones to stress.
-- The last line of each slide (after ➜) leads into the next slide. Say it, then click.
+- Most slides end with a line (after ➜) that leads into the next slide. Say it, then click.
 
 Every fact here comes from the repository or from the live tests on Dec 6 and Dec 9, 2026.
 
 ---
 
-## 1 · Movie night, in Mongolian *(0:30)*
+## 1 · Movie night, in Mongolian *(0:20)*
 
-*[Point at the two frames.]*
+Hello guys. My project is a **movie subtitle translator**.
 
-The line on the screen says: "**Thank you so much for this opportunity.**"
-That's also my first line today. So: thank you.
-
-Hi, I'm Nyambayar. This is **SRT Translator**.
-You give it an English subtitle file, and it gives you the same file back in another language.
-For my family, that language is **Mongolian**.
-
-On the left is the original English. On the right is the Mongolian my app made. Same scene, same timing.
-
-➜ So why did I build this? It started with a bad movie night.
+Here is a quick preview of what it does.
+*[Point at the left frame.]* First, you give it an **English** subtitle.
+*[Point at the right frame.]* And as a result, you get the subtitle back in the language you prefer. In this case, **Mongolian**.
 
 ---
 
-## 2 · Movie night was a disaster *(0:35)*
+## 2 · Movie night was a disaster *(0:45)*
+
+So why did I choose to build this?
 
 My project category is "**scratch my own itch**". I built it for my own problem.
 
@@ -37,9 +32,10 @@ And streaming services won't have the movie for **weeks**, sometimes **months**.
 
 My parents don't speak English. So they get bored, and they **lose the plot**.
 
-So my idea was simple: don't wait for anyone. Take the English subtitle file, and **translate the file itself**.
+So here was my idea. I heard that Google Translate was getting **really good** since it started using **LLMs**, even for languages like Mongolian.
+So I thought: I just send **small chunks** of text to Google, get the results back, paste them in, and that's it. **Easy peasy.**
 
-➜ Here is that idea, written as a product vision.
+➜ *(Spoiler: it wasn't.)* But first, here is that idea, written as a product vision.
 
 ---
 
@@ -65,7 +61,7 @@ This is the live site.
 1. I open the **Reviewers Guide** and download the example file: 461 subtitle lines from *The Devil Wears Prada 2*, about 22 minutes.
 2. *[Back to translator, drop the file in.]* It says **461 cues loaded**, and the file **stays on this device**.
 3. *[Choose NMT, Mongolian, Adult.]* I choose NMT, Mongolian, and the Adult reading profile: 20 characters per second.
-   Before I start, it shows the **cost**: about 28 cents for this file.
+   Before I start, it shows the **translation cost**. We'll talk about who pays for that later.
 4. *[Start translation.]* And… done. All 461 lines, in a few seconds.
 5. *[Click Edit on one line.]* Every line can be **edited**. When every line is done, **Download** unlocks.
 
@@ -91,7 +87,7 @@ It worked, but it's not an official API, so I couldn't build a real product on i
 
 ## 6 · Who pays for translation? *(0:40)*
 
-This decision changed my whole architecture.
+Remember the cost the demo showed? This is about who pays it, and this decision changed my whole architecture.
 
 **Plan A**, on September 16: every visitor brings their own Google key.
 But then every visitor needs their own Google Cloud **billing account**.
