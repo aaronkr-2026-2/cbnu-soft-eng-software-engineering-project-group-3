@@ -31,4 +31,4 @@ Updated: 2026-10-08. This is the lecture's **click-through inventory**, checked 
 
 Earlier labels F-25 (virtualization) and F-26 (automated checks) describe **engineering evidence**, not separate user features. Virtualization supports PF-06; tests support confidence across features. This correction is recorded in the [creep audit](creep-audit.md), not presented as removed runtime behavior.
 
-No reload recovery, telemetry, movie metadata, lives, Gemini, cloud subtitle storage or automatic retiming is implemented. The public language route has been observed, but paid grouped NMT/TLLM quality and spending controls still need evidence; see [project state](../../PROJECT_STATE.md).
+No reload recovery, telemetry, movie metadata, lives, Gemini, cloud subtitle storage or automatic retiming is implemented. The public language route has been observed, but paid grouped NMT/TLLM quality and spending controls still need evidence; see [project state](../PROJECT_STATE.md).

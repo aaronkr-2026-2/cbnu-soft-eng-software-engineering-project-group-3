@@ -859,3 +859,32 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Slide 17 keeps a one-line pointer to the slide's "toast → toasted bread" example and the Gemini next step.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## MIT license, AI-use disclosure and docs layout — 2026-12-10
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5); git; the lecture decks (layout and README template in lecture 14); the Gemini CLI documentation.
+
+**What I asked for:** "add license. choose mit. also disclose ai use. and also move the .md files to docs fodlers to their each corresponding correct folders. leve only agents and readme at root." Asked about the conflict with the course layout, the owner chose to keep `AI_LOG.md` at the root and to move `audit/` and `presentation/` into `docs/`.
+
+**What I kept as-is:**
+- `README.md`, `AGENTS.md` and `AI_LOG.md` stay at the root.
+- The course `resources/` and `.classroom50.yaml` are unchanged.
+- Historical log entries still name the old paths.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+- **License:** `LICENSE` (MIT, © 2026 Nyambayar Amarsaikhan).
+- **README:** "AI use" and "License" sections, following the lecture-14 README template ("Status · License · AI use"). The license section excludes third-party material.
+- **Moves (with `git mv`):**
+  - `PROJECT_STATE.md` and `BUILD_LOG.md` → `docs/`;
+  - `SECURITY_AUDIT.md` → `docs/audits/SECURITY_AUDIT_2026-10-29.md`;
+  - `audit/*` → `docs/audits/`;
+  - `presentation/*` → `docs/presentation/`;
+  - `CLAUDE.md` → `.claude/CLAUDE.md`;
+  - `GEMINI.md` → `.gemini/`, plus `.gemini/settings.json` with `context.fileName: ["AGENTS.md"]`. The docs do not confirm that `.gemini/GEMINI.md` is loaded automatically.
+- **Links and paths:**
+  - All 55 affected relative links were recomputed from each file's old and new location.
+  - `scripts/check-doc-links.mjs` now lists only the three root files and `docs/`, and skips the git-ignored transcript.
+  - Updated AGENTS.md's layout rule, DEVELOPMENT_RULES paths, the docs map and the audits index.
+- **Rejected:** moving `AI_LOG.md` (the course layout keeps it at the root) and touching the professor's starter files.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

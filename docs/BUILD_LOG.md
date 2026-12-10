@@ -179,7 +179,7 @@ Verification after this documentation edit: `npm run check` passed TypeScript, z
 
 ## 2026-10-09 — PR and GitHub backlog preparation
 
-Branch `fix/responsive-feedback-layout` was pushed and [PR #5](https://github.com/aaronkr-2026-2/cbnu-soft-eng-software-engineering-project-group-3/pull/5) opened against `main`. The local `gh` login token was invalid and the connected GitHub app could read but not write this repository; remote writes used the existing Git credential only for each command, without printing or saving it. Retrospective issues [#6–#16](https://github.com/aaronkr-2026-2/cbnu-soft-eng-software-engineering-project-group-3/issues) cite implementing commits; existing #2 received its missing commit trace. Six open issues (#17–#22) keep unverified work open. [Backlog index](docs/planning/BACKLOG.md) records the scope and limits.
+Branch `fix/responsive-feedback-layout` was pushed and [PR #5](https://github.com/aaronkr-2026-2/cbnu-soft-eng-software-engineering-project-group-3/pull/5) opened against `main`. The local `gh` login token was invalid and the connected GitHub app could read but not write this repository; remote writes used the existing Git credential only for each command, without printing or saving it. Retrospective issues [#6–#16](https://github.com/aaronkr-2026-2/cbnu-soft-eng-software-engineering-project-group-3/issues) cite implementing commits; existing #2 received its missing commit trace. Six open issues (#17–#22) keep unverified work open. [Backlog index](planning/BACKLOG.md) records the scope and limits.
 
 | Command/check | Outcome |
 | --- | --- |
@@ -261,7 +261,7 @@ Browser workflows were last run on this machine before the change (15/15 passed)
 
 ## 2026-10-29 — Public-repository security and privacy audit
 
-Bundled Node 24.22.1 and temporary npm 10.9.9 on macOS. Synchronized the clean clone to `a601f65` before auditing. Installed the exact lockfile with lifecycle scripts disabled; package manifests and lockfile were unchanged. Initial sandbox DNS failures were retried with network permission. Added the root [security audit](SECURITY_AUDIT.md) and its documentation-link coverage; application behavior is unchanged.
+Bundled Node 24.22.1 and temporary npm 10.9.9 on macOS. Synchronized the clean clone to `a601f65` before auditing. Installed the exact lockfile with lifecycle scripts disabled; package manifests and lockfile were unchanged. Initial sandbox DNS failures were retried with network permission. Added the root [security audit](audits/SECURITY_AUDIT_2026-10-29.md) and its documentation-link coverage; application behavior is unchanged.
 
 | Command/check | Outcome |
 | --- | --- |
@@ -405,3 +405,10 @@ The two live runs cost about $0.56 of owner credit at list price. Translation qu
 | `npm run test:e2e`, `npm run check:build` | All 18 Chromium workflows passed. The partial-failure flow now downloads and checks both cues. The build scan passed. |
 
 Not yet deployed.
+
+## 2026-12-10 — License, AI-use disclosure and docs layout
+
+| Command/check | Outcome |
+| --- | --- |
+| `npm run check:docs` | Passed: every local Markdown link resolves across 56 files, including `docs/audits/` and `docs/presentation/`. |
+| `npm run check`, `npm run format:check` | See the commit; no application code changed. |

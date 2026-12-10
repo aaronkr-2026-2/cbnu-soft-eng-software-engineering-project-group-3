@@ -4,7 +4,7 @@
 
 Commit `2e8e68b` · live site: `https://srt-translator-tawny.vercel.app` (served the same build) · benchmarks: [OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introduction), [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/), [OWASP ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/) (Level 1 requirements that apply to an app without accounts)
 
-This audit follows up the [2026-10-29 security and privacy audit](../SECURITY_AUDIT.md). That report remains the record for Git history, personal data and the identity disclosures the owner accepted. This one looks at the app, the gateway, the deployment and the dependencies as they are today.
+This audit follows up the [2026-10-29 security and privacy audit](SECURITY_AUDIT_2026-10-29.md). That report remains the record for Git history, personal data and the identity disclosures the owner accepted. This one looks at the app, the gateway, the deployment and the dependencies as they are today.
 
 ## The short version
 

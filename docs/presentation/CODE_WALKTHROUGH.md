@@ -38,32 +38,32 @@ Most bugs belong in exactly one layer, so you can usually tell where to look.
 
 ## 2. Where it starts
 
-**On your laptop:** `npm run dev` runs [`scripts/dev.mjs`](../scripts/dev.mjs), which starts **two processes**:
-- the gateway on port 8787 ([`backend/server/index.mjs`](../backend/server/index.mjs)), which reads the key from `.env`;
+**On your laptop:** `npm run dev` runs [`scripts/dev.mjs`](../../scripts/dev.mjs), which starts **two processes**:
+- the gateway on port 8787 ([`backend/server/index.mjs`](../../backend/server/index.mjs)), which reads the key from `.env`;
 - Vite on port 5173, which serves React.
 
-Vite forwards every `/api` request to 8787 ([`vite.config.ts`](../vite.config.ts)). Vite itself never reads `.env` (`envDir: false`), so the key can't end up in the browser bundle.
+Vite forwards every `/api` request to 8787 ([`vite.config.ts`](../../vite.config.ts)). Vite itself never reads `.env` (`envDir: false`), so the key can't end up in the browser bundle.
 
-**In production:** Vercel serves the built React files. `/api/translation` runs [`api/translation.mjs`](../api/translation.mjs), a Vercel Function that calls the **same** `translationGateway.mjs` as the local server. One brain, two wrappers.
+**In production:** Vercel serves the built React files. `/api/translation` runs [`api/translation.mjs`](../../api/translation.mjs), a Vercel Function that calls the **same** `translationGateway.mjs` as the local server. One brain, two wrappers.
 
 **In the browser:**
-1. `index.html` loads `main.tsx`, which renders `<App/>` ([`main.tsx:6`](../frontend/src/main.tsx#L6)).
-2. `App` sets up the theme, then renders `Translator` ([`App.tsx:654`](../frontend/src/app/App.tsx#L654)).
-3. `Translator` calls `useTranslator(engine)` once ([`App.tsx:82`](../frontend/src/app/App.tsx#L82)). From here on, the hook owns all the data.
-4. On mount, the hook runs `loadLanguages` ([`useTranslator.ts:76`](../frontend/src/features/translator/useTranslator.ts#L76)). It creates a `GoogleTranslate` provider and fetches `/api/translation/languages` to fill the language picker. If that fails, **Start stays disabled**.
+1. `index.html` loads `main.tsx`, which renders `<App/>` ([`main.tsx:6`](../../frontend/src/main.tsx#L6)).
+2. `App` sets up the theme, then renders `Translator` ([`App.tsx:654`](../../frontend/src/app/App.tsx#L654)).
+3. `Translator` calls `useTranslator(engine)` once ([`App.tsx:82`](../../frontend/src/app/App.tsx#L82)). From here on, the hook owns all the data.
+4. On mount, the hook runs `loadLanguages` ([`useTranslator.ts:76`](../../frontend/src/features/translator/useTranslator.ts#L76)). It creates a `GoogleTranslate` provider and fetches `/api/translation/languages` to fill the language picker. If that fails, **Start stays disabled**.
 
 ## 3. What happens when: one file, start to finish
 
-**① Upload.** `loadFile` ([`useTranslator.ts:124`](../frontend/src/features/translator/useTranslator.ts#L124)) checks that the file:
+**① Upload.** `loadFile` ([`useTranslator.ts:124`](../../frontend/src/features/translator/useTranslator.ts#L124)) checks that the file:
 - is a `.srt`;
 - is at most 5 MiB;
 - is strict UTF-8.
 
-Then `parseSrt` ([`srt.ts:27`](../frontend/src/core/srt/srt.ts#L27)) turns it into `Cue[]`. Parsing is all-or-nothing: if one block is broken, **nothing is imported**. Notice each cue has both an `id` (`cue-62`, our own) and an `index` (the number from the file). We never trust the file's numbering.
+Then `parseSrt` ([`srt.ts:27`](../../frontend/src/core/srt/srt.ts#L27)) turns it into `Cue[]`. Parsing is all-or-nothing: if one block is broken, **nothing is imported**. Notice each cue has both an `id` (`cue-62`, our own) and an `index` (the number from the file). We never trust the file's numbering.
 
-**② Choose settings.** Every change to engine, language or profile recomputes the estimate in a `useMemo` with `estimateTranslation` ([`batches.ts:37`](../frontend/src/services/translation/batches.ts#L37)). That one function does the grouping, the batching **and** the cost. `canStart` ([`useTranslator.ts:204`](../frontend/src/features/translator/useTranslator.ts#L204)) is derived, not stored. That's deliberate: no duplicated state that can get out of sync.
+**② Choose settings.** Every change to engine, language or profile recomputes the estimate in a `useMemo` with `estimateTranslation` ([`batches.ts:37`](../../frontend/src/services/translation/batches.ts#L37)). That one function does the grouping, the batching **and** the cost. `canStart` ([`useTranslator.ts:204`](../../frontend/src/features/translator/useTranslator.ts#L204)) is derived, not stored. That's deliberate: no duplicated state that can get out of sync.
 
-**③ Press Start.** `start()` ([`useTranslator.ts:213`](../frontend/src/features/translator/useTranslator.ts#L213)) calls `runJob` ([`job.ts:38`](../frontend/src/features/translator/job.ts#L38)). The whole pipeline:
+**③ Press Start.** `start()` ([`useTranslator.ts:213`](../../frontend/src/features/translator/useTranslator.ts#L213)) calls `runJob` ([`job.ts:38`](../../frontend/src/features/translator/job.ts#L38)). The whole pipeline:
 
 ```
 cues ──groupCues──▶ groups ──speechUnits──▶ units ──providerHtml──▶ batches
@@ -79,38 +79,38 @@ results ──distributeTranslation──▶ one chunk per original cue ──fo
 
 The three parts you'll be asked about:
 
-- **Grouping** ([`groups.ts:8`](../frontend/src/core/subtitles/groups.ts#L8)):
+- **Grouping** ([`groups.ts:8`](../../frontend/src/core/subtitles/groups.ts#L8)):
   - A cue that starts with a lowercase letter or `…` continues the previous cue.
-  - `speechUnits` ([`groups.ts:84`](../frontend/src/core/subtitles/groups.ts#L84)) then makes sure a speaker dash, a `[door slams]` or a ♪ lyric is never merged into speech.
-- **The network** ([`googleTranslate.ts:298`](../frontend/src/services/translation/googleTranslate.ts#L298)):
+  - `speechUnits` ([`groups.ts:84`](../../frontend/src/core/subtitles/groups.ts#L84)) then makes sure a speaker dash, a `[door slams]` or a ♪ lyric is never merged into speech.
+- **The network** ([`googleTranslate.ts:298`](../../frontend/src/services/translation/googleTranslate.ts#L298)):
   - Every request has a 15 s timeout and 3 attempts.
   - Google's per-minute quota error gets a 60 s cooldown.
-  - For TLLM, the `LinePacer` ([`googleTranslate.ts:35`](../frontend/src/services/translation/googleTranslate.ts#L35)) waits before sending if the batch would go over Google's 120 lines a minute.
+  - For TLLM, the `LinePacer` ([`googleTranslate.ts:35`](../../frontend/src/services/translation/googleTranslate.ts#L35)) waits before sending if the batch would go over Google's 120 lines a minute.
   - Each returned line is checked on its own: markup, brackets and ♪ structure.
-  - Before that check, `restoreMusicEdges` ([`markup.ts:151`](../frontend/src/core/srt/markup.ts#L151)) repairs a ♪ that Google **dropped** or **moved** away from the start or end of a song line. Mongolian puts the verb last, so Google sometimes moves the closing ♪ into the middle.
+  - Before that check, `restoreMusicEdges` ([`markup.ts:151`](../../frontend/src/core/srt/markup.ts#L151)) repairs a ♪ that Google **dropped** or **moved** away from the start or end of a song line. Mongolian puts the verb last, so Google sometimes moves the closing ♪ into the middle.
   - A line that still fails fails **only that line**.
-- **Putting it back** ([`groups.ts:127`](../frontend/src/core/subtitles/groups.ts#L127)):
+- **Putting it back** ([`groups.ts:127`](../../frontend/src/core/subtitles/groups.ts#L127)):
   - One Mongolian sentence is split across the original cues by **reading time**: a longer cue gets more text.
   - It breaks at word boundaries (`Intl.Segmenter`) and prefers punctuation.
   - It's approximate, which is why the UI marks these cues for review.
 
 `runJob` has two failure levels, and it's worth understanding why:
 - **A bad group:** it's marked failed, and the job **continues**.
-- **A failed request** (network, quota, malformed JSON): the job **stops** ([`job.ts:125`](../frontend/src/features/translator/job.ts#L125)). We don't know what happened, so we don't guess.
+- **A failed request** (network, quota, malformed JSON): the job **stops** ([`job.ts:125`](../../frontend/src/features/translator/job.ts#L125)). We don't know what happened, so we don't guess.
 
 Retry only sends the cues that are still unfinished.
 
-**④ The gateway** ([`translationGateway.mjs:221`](../backend/server/translationGateway.mjs#L221)). Small, and paranoid:
+**④ The gateway** ([`translationGateway.mjs:221`](../../backend/server/translationGateway.mjs#L221)). Small, and paranoid:
 1. It rejects requests started by other websites (403) and requests that aren't JSON (415).
 2. It refuses everything in production unless `TRANSLATION_GATEWAY_ENABLED=true`.
 3. It checks the body: 1–128 strings, a valid language code, at most 100 KB.
 4. It adds the key as a header and calls Google, with a 25 s timeout.
 
-Google's error text **never** reaches the browser. `gatewayFailure` ([`translationGateway.mjs:248`](../backend/server/translationGateway.mjs#L248)) turns it into a safe category such as `rate_limited` or `billing`, and the frontend maps each category to a fixed message.
+Google's error text **never** reaches the browser. `gatewayFailure` ([`translationGateway.mjs:248`](../../backend/server/translationGateway.mjs#L248)) turns it into a safe category such as `rate_limited` or `billing`, and the frontend maps each category to a fixed message.
 
-**⑤ Review and edit.** `VirtualCueList` uses `@tanstack/react-virtual`, so only the cards on screen exist in the DOM; a 2,500-cue file stays fast. `CueRow` is wrapped in `memo`, so editing one card doesn't re-render the others. Saving calls `saveEdit` ([`useTranslator.ts:297`](../frontend/src/features/translator/useTranslator.ts#L297)), which validates the text and marks the cue as edited.
+**⑤ Review and edit.** `VirtualCueList` uses `@tanstack/react-virtual`, so only the cards on screen exist in the DOM; a 2,500-cue file stays fast. `CueRow` is wrapped in `memo`, so editing one card doesn't re-render the others. Saving calls `saveEdit` ([`useTranslator.ts:297`](../../frontend/src/features/translator/useTranslator.ts#L297)), which validates the text and marks the cue as edited.
 
-**⑥ Download.** `canDownload` ([`useTranslator.ts:318`](../frontend/src/features/translator/useTranslator.ts#L318)) is true once **at least one cue is translated** and no job is running. `download()` uses `withSourceFallback` ([`srt.ts:100`](../frontend/src/core/srt/srt.ts#L100)): any cue without a translation (failed, or never reached) keeps its **original text**. `serializeSrt` ([`srt.ts:77`](../frontend/src/core/srt/srt.ts#L77)) then writes every cue with its original index and timecode into a Blob, and the file saves as `name.mn.srt`. The sidebar says how many lines stay in English. No server is involved.
+**⑥ Download.** `canDownload` ([`useTranslator.ts:318`](../../frontend/src/features/translator/useTranslator.ts#L318)) is true once **at least one cue is translated** and no job is running. `download()` uses `withSourceFallback` ([`srt.ts:100`](../../frontend/src/core/srt/srt.ts#L100)): any cue without a translation (failed, or never reached) keeps its **original text**. `serializeSrt` ([`srt.ts:77`](../../frontend/src/core/srt/srt.ts#L77)) then writes every cue with its original index and timecode into a Blob, and the file saves as `name.mn.srt`. The sidebar says how many lines stay in English. No server is involved.
 
 ## 4. Patterns that look odd until you know why
 
@@ -121,7 +121,7 @@ Google's error text **never** reaches the browser. `gatewayFailure` ([`translati
   - `jobInFlight` stops a double-click from starting two jobs.
   - `fileRevision` ignores a slow file read if the user has already picked another file.
 - **`format: 'html'`.** This is how Google keeps `<i>` tags intact. So we escape `& < >` before sending (`providerHtml`) and decode exactly once afterwards.
-- **The provider interface** ([`provider.ts`](../frontend/src/services/translation/provider.ts)). `job.ts` only knows about `translateBatch` and `getLanguages`. Adding Gemini later means writing a new class with those two methods; nothing else changes.
+- **The provider interface** ([`provider.ts`](../../frontend/src/services/translation/provider.ts)). `job.ts` only knows about `translateBatch` and `getLanguages`. Adding Gemini later means writing a new class with those two methods; nothing else changes.
 
 ## 5. Tests
 

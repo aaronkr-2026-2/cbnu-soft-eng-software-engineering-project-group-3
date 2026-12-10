@@ -6,7 +6,7 @@ This file is the canonical repository memory for every AI coding tool. Model-spe
 
 Before changing anything, read:
 
-1. `PROJECT_STATE.md`
+1. `docs/PROJECT_STATE.md`
 2. `docs/requirements/PRODUCT_REQUIREMENTS.md`
 3. `docs/ARCHITECTURE.md`
 4. `docs/DEVELOPMENT_RULES.md`
@@ -28,7 +28,7 @@ Before changing anything, read:
 - Keep SRT/subtitle domain logic independent of React and network providers.
 - Both NMT and TLLM use joined continuation speech under ADR-006. Never regress to visual-only grouping, source-word-ratio splitting, or an unverified promise that Google preserves invented cue markers. Distinguish structural mapping tests from human translation/timing quality.
 - Keep Cloud Translation model details behind the translation-provider interface.
-- Keep app code in `frontend/` and gateway code in `backend/`. Root `api/` contains only the two small Vercel Function entrypoints; Vercel requires these at the project root. Root npm/Vite/test configuration orchestrates both folders. Keep `AGENTS.md`, AI logs and project state at the root; use the [docs map](docs/README.md) for documentation paths.
+- Keep app code in `frontend/` and gateway code in `backend/`. Root `api/` contains only the two small Vercel Function entrypoints; Vercel requires these at the project root. Root npm/Vite/test configuration orchestrates both folders. Only `README.md`, `AGENTS.md`, `AI_LOG.md` (the course's standard layout) and `LICENSE` stay at the root. All other documentation lives under `docs/`, including `docs/PROJECT_STATE.md`, `docs/BUILD_LOG.md`, `docs/AI_DETAILED_LOG.md`, `docs/audits/` and `docs/presentation/` (owner decision 2026-12-10). Assistant pointer files live in `.claude/CLAUDE.md` and `.gemini/`. Use the [docs map](docs/README.md) for documentation paths.
 - Use Ant Design as the first choice for application layout, standard controls, feedback, navigation, spacing, and generic panels. Retain semantic HTML and focused custom CSS where the subtitle-review interface needs domain-specific behavior or performance control; do not add generic `div` wrappers when an appropriate Ant Design component exists. Follow `docs/guides/UI_COMPONENT_GUIDE.md`.
 - Verify the rendered DOM of library layout components before styling their child spacing or fixed regions. For the desktop translator sidebar, use the shared 8/16/24/32 px spacing scale (24 px between major sidebar controls) on the actual control container and keep loaded-file actions in a stationary bottom group outside the scrollable controls. Keep the subtitle-preview heading and its column labels compact and sticky at the top of the scrollable content pane.
 - Never use or describe the MVP's undocumented Google consumer endpoint as production-ready.
@@ -44,7 +44,7 @@ Before changing anything, read:
 - Do not implement microservices merely to match a lecture topic. Discuss and document why they fit or do not fit.
 - Run relevant typecheck, lint, tests, and build. Never claim they passed without current successful output.
 - Run `npm run check:docs` after moving or changing Markdown links. Keep historical ADRs and AI entries labelled as history, not active requirements.
-- After every material change, update `PROJECT_STATE.md` and affected documentation, append a one-line plain-language entry to `AI_LOG.md`, and append the evidence/detail to `docs/AI_DETAILED_LOG.md`.
+- After every material change, update `docs/PROJECT_STATE.md` and affected documentation, append a one-line plain-language entry to `AI_LOG.md`, and append the evidence/detail to `docs/AI_DETAILED_LOG.md`.
 - After completing a user prompt that changes repository files, create one local commit for that completed logical change before reporting completion. Inspect Git status first; never include secrets, ignored files, unrelated user changes, or generated artifacts. Do not push, merge, amend published history, or use destructive Git commands unless the user explicitly asks.
 - Never fabricate the human-only `kept`, `changed/rejected`, or `AI got wrong` reflection. Use `TBD - human review required` when necessary.
 - Work must satisfy the Definition of Done in `docs/requirements/PRODUCT_REQUIREMENTS.md`.
@@ -60,6 +60,7 @@ Before changing anything, read:
 
 ## Ownership and cost decisions
 
+- Confirmed 2026-12-10: the project is MIT-licensed (`LICENSE`), and AI use is disclosed in the README's "AI use" section. Keep that section true when tools or practice change.
 - Confirmed 2026-09-16: this is a solo project. Do not allocate work to assumed teammates.
 - Confirmed 2026-09-18: use only Cloud Translation NMT and TLLM through an owner-funded server-side gateway. Gemini Developer API is removed from product scope. See ADR-004.
 - Telemetry-only scope supersedes prior Firebase/R2 file-storage proposals. Do not provision an object bucket or add upload credentials for this scope. Public gateway allowance and telemetry lifecycle remain open. Read `docs/decisions/ADR-001-TELEMETRY-ONLY.md`.
@@ -69,7 +70,7 @@ Before changing anything, read:
 
 Issue tracking note (2026-10-09): the owner closed #17–#22 as `not planned` because these follow-ups are not currently feasible. Do not treat that status as completed work or automatically reopen the issues. The production allowance, abuse controls and other safety gates below remain prerequisites if the relevant features are later pursued or publicly enabled.
 
-1. Reconcile actual repository state with `PROJECT_STATE.md`.
+1. Reconcile actual repository state with `docs/PROJECT_STATE.md`.
 2. Preserve/tag/deploy the standalone MVP as the before-state.
 3. Configure and verify the Vercel NMT/TLLM gateway, owner allowance, Firewall rate limit and Google budget/quota controls before enabling public translation.
 4. Maintain the joined-speech behavior and approximate cue redistribution in ADR-006; benchmark live quality, then progress reliability, security and course evidence.

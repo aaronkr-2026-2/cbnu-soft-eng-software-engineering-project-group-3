@@ -21,7 +21,7 @@ These rules apply to humans and AI coding tools.
 
 ## 2. Before changing code
 
-1. Read `AGENTS.md`, `PROJECT_STATE.md`, the relevant requirements, architecture, and recent `AI_LOG.md` entries.
+1. Read `AGENTS.md`, `docs/PROJECT_STATE.md`, the relevant requirements, architecture, and recent `AI_LOG.md` entries.
 2. State the goal, constraints, acceptance criteria, and verification commands.
 3. Identify existing behavior that must not change.
 4. Prefer a focused change that can be run, verified, reviewed, and committed independently.
@@ -124,7 +124,7 @@ Never claim a command passed unless it was run successfully in the current sourc
 
 After every material code, configuration, dependency, test, architecture, deployment, or requirements change:
 
-1. update `PROJECT_STATE.md` to reflect what is now true;
+1. update `docs/PROJECT_STATE.md` to reflect what is now true;
 2. update requirements/architecture/ADR when behavior or a decision changed;
 3. append an honest one-line `AI_LOG.md` entry and the supporting detail/evidence in `docs/AI_DETAILED_LOG.md`;
 4. inspect the final diff and create the local task commit;

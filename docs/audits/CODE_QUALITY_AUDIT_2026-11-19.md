@@ -4,7 +4,7 @@
 
 Commit `2e8e68b` · scope: production code in `frontend/src`, `backend/server` and `api`, its tests, and the build, lint and CI setup · benchmarks: the project's own `docs/DEVELOPMENT_RULES.md` (small, junior-friendly modules; domain logic independent of React), React's guidance on components and hooks, and typescript-eslint `strictTypeChecked` as an outside reference
 
-Security and accessibility have their own reports in this folder. An earlier structural review is in [docs/audits/CODE_AUDIT_2026-10-08.md](../docs/audits/CODE_AUDIT_2026-10-08.md).
+Security and accessibility have their own reports in this folder. An earlier structural review is in [docs/audits/CODE_AUDIT_2026-10-08.md](CODE_AUDIT_2026-10-08.md).
 
 ## The short version
 

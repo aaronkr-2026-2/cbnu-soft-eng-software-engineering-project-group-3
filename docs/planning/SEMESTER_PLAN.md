@@ -66,7 +66,7 @@ Confirmed 2026-09-16: this is a solo project. Recommendation: prioritize telemet
 
 ## Initial 10-issue backlog
 
-Implementation update 2026-10-08: the React/official-provider increment, local Week 5 process documents and Vercel Function adapters are ready for review. See [Week 5 sprint](../sprints/WEEK_05.md), [Agile workflow](../guides/AGILE_WORKFLOW.md), and [build evidence](../../BUILD_LOG.md). The owner reports the public web flow working and a language-route check returned 195 languages; this refactor's deployment, live grouped-subtitle quality, paid NMT/TLLM smoke, cost/abuse controls and human review remain pending. This does not change course deadlines or mark the milestone complete.
+Implementation update 2026-10-08: the React/official-provider increment, local Week 5 process documents and Vercel Function adapters are ready for review. See [Week 5 sprint](../sprints/WEEK_05.md), [Agile workflow](../guides/AGILE_WORKFLOW.md), and [build evidence](../BUILD_LOG.md). The owner reports the public web flow working and a language-route check returned 195 languages; this refactor's deployment, live grouped-subtitle quality, paid NMT/TLLM smoke, cost/abuse controls and human review remain pending. This does not change course deadlines or mark the milestone complete.
 
 These issue titles are drafts and should be reconciled with the repository rather than duplicated blindly.
 

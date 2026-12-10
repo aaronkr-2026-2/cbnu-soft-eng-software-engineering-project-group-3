@@ -54,3 +54,4 @@ Short, professor-readable record of AI-assisted work. Detailed evidence, command
 - 2026-12-10 — Saved the "senior dev onboarding" explanation of the code as `presentation/CODE_WALKTHROUGH.md`, next to the speech, with links to the exact lines, to prepare for the code walkthrough.
 - 2026-12-10 — Rewrote the speech's opening in the owner's own words: a simpler slide 1 preview, why I built it, and the "easy peasy" idea. In the demo, the cost is now only mentioned, with the details left for the "Who pays" slide.
 - 2026-12-10 — Simplified the speech for slides 10 and 17 in the owner's words: the ♪ story is now short, TLLM is explained in two lines, and the quality weak point says the Mongolian sounds robotic and unnatural.
+- 2026-12-10 — Added the MIT license and an "AI use" disclosure to the README. Moved every document except README, AGENTS and AI_LOG (which the course keeps at the root) into `docs/`, and fixed all links.
