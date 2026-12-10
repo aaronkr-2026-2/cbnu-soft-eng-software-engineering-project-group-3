@@ -1,6 +1,6 @@
 # Voice Memo Revision Audit
 
-Status: dated 2026-09-18 snapshot; deployment and folder paths evolved later. See [current project state](../../PROJECT_STATE.md) and the [2026-10-08 code audit](CODE_AUDIT_2026-10-08.md) before using its remaining-work statements.
+Status: dated 2026-09-18 snapshot; deployment and folder paths evolved later. See [current project state](../PROJECT_STATE.md) and the [2026-10-08 code audit](CODE_AUDIT_2026-10-08.md) before using its remaining-work statements.
 
 Date: 2026-09-18
 

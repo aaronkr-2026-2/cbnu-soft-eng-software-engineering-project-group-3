@@ -26,7 +26,7 @@ Each report opens with a short summary and an at-a-glance table. Every finding t
 - **Security:** [OWASP Top 10:2025](https://top10.owasp.org/2025/0x00_2025-Introduction), [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) and [OWASP ASVS 5.0.0](https://owasp.org/www-project-application-security-verification-standard/).
 - **Code quality:** the project's own `docs/DEVELOPMENT_RULES.md`, React's component and hook guidance, and typescript-eslint `strictTypeChecked` as a reference.
 
-Earlier audits: [security and privacy, 2026-10-29](../SECURITY_AUDIT.md) and [code and documentation, 2026-10-08](../docs/audits/CODE_AUDIT_2026-10-08.md).
+Earlier audits: [security and privacy, 2026-10-29](SECURITY_AUDIT_2026-10-29.md) and [code and documentation, 2026-10-08](CODE_AUDIT_2026-10-08.md).
 
 ## Tools used
 
@@ -62,3 +62,10 @@ npx vitest run --coverage --coverage.include='frontend/src/**' --coverage.includ
 ```
 
 To keep accessibility checked on every change, add `@axe-core/playwright` to the existing browser tests. Run it in both colour schemes and fail the build on WCAG A/AA violations. That replaces the one-off axe script used for this audit.
+
+## Earlier audits
+
+- [Public-repository security and privacy review](SECURITY_AUDIT_2026-10-29.md), 2026-10-29.
+- [Code and deployment audit](CODE_AUDIT_2026-10-08.md), 2026-10-08.
+- [Requirements revision audit](REQUIREMENTS_REVISION_AUDIT.md).
+- [English → Mongolian subtitle spot check](MONGOLIAN_SUBTITLE_REVIEW_2026-10-09.md), 2026-10-09.

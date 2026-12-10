@@ -30,7 +30,7 @@ The repository preserves a working rough MVP and an honest technical review of i
 - Preserved [standalone MVP](../mvp/srt-translator-beta-3.html).
 - “Standalone MVP baseline review — 2026-09-15” in [the detailed AI log](../AI_DETAILED_LOG.md).
 - Current [README product vision](../../README.md#product-vision).
-- [Project state](../../PROJECT_STATE.md) and [build log](../../BUILD_LOG.md) for current evidence boundaries.
+- [Project state](../PROJECT_STATE.md) and [build log](../BUILD_LOG.md) for current evidence boundaries.
 
 ## Carryover and gaps
 

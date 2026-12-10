@@ -1,6 +1,6 @@
 # Voice memo revision — executable implementation prompt
 
-Status: historical 2026-09-18 prompt record. Do not execute this again; current behavior and remaining work live in [project state](../../PROJECT_STATE.md) and [product requirements](PRODUCT_REQUIREMENTS.md).
+Status: historical 2026-09-18 prompt record. Do not execute this again; current behavior and remaining work live in [project state](../PROJECT_STATE.md) and [product requirements](PRODUCT_REQUIREMENTS.md).
 
 Date: 2026-09-18
 

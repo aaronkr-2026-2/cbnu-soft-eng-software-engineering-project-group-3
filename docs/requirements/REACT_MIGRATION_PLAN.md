@@ -1,6 +1,6 @@
 # React migration plan — historical implementation record
 
-Status: completed migration snapshot from 2026-09-18. **Do not use this as the current task backlog or deployment status.** See [project state](../../PROJECT_STATE.md), [current requirements](PRODUCT_REQUIREMENTS.md) and the [2026-10-08 audit](../audits/CODE_AUDIT_2026-10-08.md).
+Status: completed migration snapshot from 2026-09-18. **Do not use this as the current task backlog or deployment status.** See [project state](../PROJECT_STATE.md), [current requirements](PRODUCT_REQUIREMENTS.md) and the [2026-10-08 audit](../audits/CODE_AUDIT_2026-10-08.md).
 
 Updated: 2026-09-18 — replaces obsolete active visitor-key instructions. Historical decisions remain in ADR-002/003; current decisions are ADR-004/006.
 

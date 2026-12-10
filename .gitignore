@@ -43,4 +43,4 @@ pnpm-debug.log*
 !.vscode/settings.json
 
 # Local copy of a past Claude session (personal paths and data); kept out of the public repo
-presentation/previous-conversation/
+docs/presentation/previous-conversation/
