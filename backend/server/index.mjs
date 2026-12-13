@@ -9,6 +9,9 @@ import {
   parseJsonBytes,
   translate,
 } from './translationGateway.mjs';
+import { loadLocalEnvOrExit } from './localEnv.mjs';
+
+loadLocalEnvOrExit();
 
 const port = 8787;
 
