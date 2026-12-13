@@ -903,4 +903,4 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - New `backend/server/localEnv.test.mjs` covers the missing and present cases.
 - Rejected `--env-file-if-exists`: the app would start without a key and fail only at the first translation.
 
-**Something the AI got wrong that I had to catch:** TBD - human review required.
+**Something the AI got wrong that I had to catch:** The AI first tried to push the branch straight to this repository, but Group 11 has no write access here, so the push was refused; I had it fork the repository and open the pull request from the fork. An earlier AI-made patch also added `presentation/` files to the doc-link checker, but those files had already moved to `docs/`, so I dropped that patch.
