@@ -1,4 +1,8 @@
 import { spawn } from 'node:child_process';
+import { loadLocalEnvOrExit } from '../backend/server/localEnv.mjs';
+
+// Check .env before starting Vite, so a missing file is the only message.
+loadLocalEnvOrExit();
 
 const command = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 let stopping = false;

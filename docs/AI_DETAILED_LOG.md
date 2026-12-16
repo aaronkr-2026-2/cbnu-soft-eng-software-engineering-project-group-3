@@ -888,3 +888,19 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - **Rejected:** moving `AI_LOG.md` (the course layout keeps it at the root) and touching the professor's starter files.
 
 **Something the AI got wrong that I had to catch:** TBD - human review required.
+
+## Clear message when .env is missing (Group 11 contribution) — 2026-12-14
+
+**Tool(s) used:** Claude Code (Claude Opus 5.5), for a Group 11 peer pull request.
+
+**What I asked for:** A small, verified improvement to another team's project.
+
+**What I kept as-is:** The `.env` file is still required for local development, and the gateway, Vercel Functions and `.env.example` are unchanged.
+
+**What I changed or rejected, and why:**
+- `npm run dev` and `npm run dev:gateway` used `node --env-file=.env`. Without `.env`, Node stopped with `node: .env: not found` (exit 9), which does not say what to do.
+- New `backend/server/localEnv.mjs` loads `.env` with `process.loadEnvFile`. When the file is missing, it says to copy `.env.example` and links the setup guide. `scripts/dev.mjs` checks before starting Vite, and `backend/server/index.mjs` checks before listening.
+- New `backend/server/localEnv.test.mjs` covers the missing and present cases.
+- Rejected `--env-file-if-exists`: the app would start without a key and fail only at the first translation.
+
+**Something the AI got wrong that I had to catch:** The AI first tried to push the branch straight to this repository, but Group 11 has no write access here, so the push was refused; I had it fork the repository and open the pull request from the fork. An earlier AI-made patch also added `presentation/` files to the doc-link checker, but those files had already moved to `docs/`, so I dropped that patch.
