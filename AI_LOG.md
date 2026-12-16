@@ -56,3 +56,4 @@ Short, professor-readable record of AI-assisted work. Detailed evidence, command
 - 2026-12-10 — Simplified the speech for slides 10 and 17 in the owner's words: the ♪ story is now short, TLLM is explained in two lines, and the quality weak point says the Mongolian sounds robotic and unnatural.
 - 2026-12-10 — Added the MIT license and an "AI use" disclosure to the README. Moved every document except README, AGENTS and AI_LOG (which the course keeps at the root) into `docs/`, and fixed all links.
 - 2026-12-14 — Contribution from Group 11: `npm run dev` and `npm run dev:gateway` no longer stop with Node's bare ".env: not found" when `.env` is missing; they now say to copy `.env.example` and point to the setup guide. Added a test.
+- 2026-12-17 — Merged the peer setup fix, turned off automatic Vercel deployments in the repository, and updated the semester closeout and local setup notes.

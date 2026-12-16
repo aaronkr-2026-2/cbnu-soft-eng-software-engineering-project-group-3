@@ -12,7 +12,7 @@ Resolved decisions are not questions to ask again. Record new decisions in the a
 - Explicit Adult 20 CPS / Children 17 CPS profile; automatic language discovery; no paid service-check gate.
 - Compact Ant Design shell, system-initial theme, reset/help/repository controls, stationary job controls, editable paired cards, error attribution and cumulative retry requests.
 - Statistics hidden; completed subtitle storage/reuse deferred. Previously discussed telemetry/metadata/lives do not block the current core.
-- Vercel is the selected production host for the Vite frontend and same-origin gateway Functions. GitHub Actions remains CI only.
+- Vercel hosted the semester deployment. Git-triggered Vercel deployments are disabled for the closeout, and GitHub Actions remains CI only.
 
 ## Owner input still needed before public translation
 
@@ -31,7 +31,7 @@ No key or billing values need to be pasted into a conversation. The ignored loca
 8. Validate the audience/personas/user stories with real people; provide interview evidence rather than AI-invented users. The Chapter 3 lecture asks for one real-person check with three corrections, plus an additional role/scenario. The owner corrected Jenna's profile on 2026-10-09 and plans to supply a third fictional persona; neither action is a real-person check. Do not invent the third role or claim validation.
 9. Arrange the external classmate/instructor review required by Week 12; self-review is not equivalent.
 10. Complete the human kept/rejected/mistakes reflections in the linked detailed AI log and rehearse explaining actual source files.
-11. Sync this refactor commit into the personal fork when ready; verify remote CI and the Vercel frontend/Function deployment at that exact commit. The earlier public language-route check does not verify this commit or paid translation. Decide which additional desktop browsers to verify.
+11. Decide which additional desktop browsers to verify if development resumes. Production deployment verification is deferred while the project is in local-only closeout.
 12. Language-specific readability profiles beyond the English-derived default remain open. Do not claim universal grammatical accuracy.
 
 The owner clarified on 2026-11-05 that the numbered review notes refer to groups: Group 77 has a native-counting concern, Group 246 a nuance concern, and Group 213 a speaking-perspective concern with a separate reference to cue 251. Preferred corrections and an exact passage mapping are still needed. The current 461-cue reviewer download differs from the earlier crop and its Group 213 does not contain cue 251; do not assume those references identify the same passage or assign the error to provider output versus local redistribution without evidence.

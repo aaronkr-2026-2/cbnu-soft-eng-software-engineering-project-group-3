@@ -4,6 +4,8 @@ Status: Accepted
 
 Date: 2026-09-18; deployment amendment 2026-10-08
 
+Closeout amendment, 2026-12-17. The owner requested shutdown of the semester deployment, and the repository configuration disables automatic Vercel Git deployments. The Node gateway remains available for local development and the Function adapters are preserved for course evidence. The public enablement requirements below apply if the owner restores hosting.
+
 ## Decision
 
 The product offers only two official Cloud Translation models: NMT and Translation LLM (TLLM). Gemini Developer API is outside product scope.

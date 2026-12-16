@@ -97,7 +97,7 @@ Use small readable modules, pure domain logic and the provider boundary. Shared 
 
 Validate untrusted SRT and provider content. Render supported markup safely without executable HTML. Keys belong only in ignored server `.env` or a production secret manager; never in `VITE_*`, browser storage, logs, telemetry, URLs or output. Production needs a defined owner budget and server-enforced abuse/cost controls. No application authentication or production limit is claimed merely because a gateway exists.
 
-Vercel is the production target. The frontend must keep using same-origin `/api` routes, while Vercel Functions and the local Node adapter reuse the same gateway validation/provider core. Production Functions fail closed until the owner explicitly enables them after configuring the approved allowance, Vercel Firewall rate limit, and Google budget/quota controls.
+Vercel was the semester production target. The closeout disables Git-triggered Vercel deployments and keeps local development available. The frontend must keep using same-origin `/api` routes, while Vercel Functions and the local Node adapter reuse the same gateway validation/provider core. Any future production Functions fail closed until the owner explicitly enables them after configuring the approved allowance, Vercel Firewall rate limit, and Google budget/quota controls.
 
 The current repository separates browser code under `frontend/` and shared gateway code under `backend/`. Keep only thin Vercel route exports at root `api/` so the one Vite deployment continues to discover its Functions. Malformed successful JSON must not enter completed subtitle output or make an unusable language list look ready; oversized Function bodies must be rejected while reading, not only after buffering.
 

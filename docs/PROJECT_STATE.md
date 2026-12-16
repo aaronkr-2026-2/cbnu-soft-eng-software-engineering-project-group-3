@@ -1,6 +1,12 @@
 # Project State
 
-Last updated: 2026-12-10 — MIT license, README AI-use disclosure, documentation moved under docs/; moved-♪ repair and partial download with original-text fallback; 2026-12-09 PR #27 deployed and re-tested live (NMT and TLLM 461/461); final-presentation folder; TLLM batches capped at 120 lines and paced to the project quota; 2026-12-07 dropped-♪ repair, line-level failures and gateway hardening (audit SEC-02, SEC-06)
+Last updated: 2026-12-17 — semester closeout, peer setup fix and automatic Vercel deployments disabled.
+
+## Semester closeout
+
+The owner requested public-hosting shutdown. `vercel.json` disables Git-triggered deployments for all branches. GitHub Actions runs the `Verify` workflow, and the README directs readers to the local setup. The deployment evidence below is historical. Disconnecting the Git repository and deleting the account are Vercel dashboard operations. An existing deployment can continue serving until it is removed in Vercel.
+
+The final presented deck was merged in PR #32. Group 11's PR #33 adds a clear missing-`.env` message and a setup guide reference to both local development entry points. The Classroom50 Feedback PR #1 and peer feedback issues #24–#26 remain on the course repository as course records. The reported inputs still lack independent verification of the translation-quality and Children-profile concerns.
 
 ## Confirmed product
 
@@ -61,7 +67,7 @@ The archived HTML at `docs/mvp/srt-translator-beta-3.html` and baseline commit `
 
 Earlier logs record minimal live NMT/TLLM requests on 2026-09-18 using `us-central1`; Seoul `asia-northeast3` failed that smoke test. The user also reported full-file attempts and UI/quality problems. Neither is controlled live acceptance evidence for the revised grouped pipeline. On 2026-10-01, the upload-name and quota-cooldown revision passed typecheck, zero-warning lint, 84 Vitest tests, the production build, formatting, the build-artifact check and 12 mocked Chromium workflows. Current automated verification is recorded in BUILD_LOG.md, with mocked provider quality clearly separated from human review.
 
-The Vercel frontend is deployed at `https://srt-translator-tawny.vercel.app`. Before the Function change, a read-only check returned the frontend but `404 NOT_FOUND` for language discovery. After the owner synchronized and configured the deployment on 2026-10-08, the owner reported the web flow working and a read-only check returned 195 languages with HTTP 200. This establishes frontend-to-Function language discovery, not paid grouped-translation quality. Current automated verification is recorded in BUILD_LOG.md.
+The course deployment used `https://srt-translator-tawny.vercel.app`. Before the Function change, a read-only check returned the frontend but `404 NOT_FOUND` for language discovery. After the owner synchronized and configured the deployment on 2026-10-08, the owner reported the web flow working and a read-only check returned 195 languages with HTTP 200. This establishes frontend-to-Function language discovery, not paid grouped-translation quality. Automated verification is recorded in [BUILD_LOG.md](BUILD_LOG.md).
 
 The responsive feedback revision passed formatting, typecheck, zero-warning lint, 94 Vitest tests across nine files, the production build and artifact scan, whitespace validation, and 13 mocked Chromium workflows. The new workflow verifies the language-error message/action geometry and horizontal containment at 1024 px and 390 px; temporary desktop/mobile screenshots were visually inspected and were not committed.
 

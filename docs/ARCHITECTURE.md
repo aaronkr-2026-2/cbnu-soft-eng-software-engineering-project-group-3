@@ -198,6 +198,8 @@ Reloading or closing the tab loses unfinished work; the app warns before closing
 
 ## 8. Deployment
 
+The diagram describes the semester deployment. For closeout, Git-triggered Vercel deployments are disabled in `vercel.json`. The local Vite and Node workflow is the supported way to run the archived project.
+
 - Frontend: Vercel static hosting (Vite builds `frontend/` into `dist/`)
 - Backend: Vercel Functions `api/translation.mjs` and `api/translation/languages.mjs` (30-second maximum duration, same origin as the frontend)
 - Translation service: Google Cloud Translation API (TLLM location `us-central1` by default)
