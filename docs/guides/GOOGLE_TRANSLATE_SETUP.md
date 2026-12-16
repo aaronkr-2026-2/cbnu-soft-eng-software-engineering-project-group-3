@@ -1,6 +1,6 @@
 # Cloud Translation gateway setup
 
-Updated: 2026-10-08 — modular folders and Vercel Functions deployment
+Updated: 2026-12-17 — local development and archived semester deployment
 
 The project owner funds translation. Visitors need neither a Google account nor an API key.
 
@@ -25,18 +25,18 @@ Language-loading errors have a retry control. Translation failures appear under 
 
 Run `npm run check`, `npm run format:check`, `npm run test:e2e` and `npm run check:build` for local verification. These use mocked translations. A human should separately test a small original grouped subtitle in both engines and review timing, wording, request count and usage before running full films. Do not place live provider calls in CI.
 
-## Public deployment
+## Former public deployment
 
-Vercel is the confirmed production target. The repository contains two same-origin Functions:
+Git-triggered Vercel deployments are disabled for the semester closeout. Vercel hosted the course demo. The repository retains two same-origin Functions:
 
 - `GET /api/translation/languages?model=nmt|tllm`;
 - `POST /api/translation`.
 
 The Functions and local Node server use `backend/server/translationGateway.mjs`, so provider validation and sanitized failures stay aligned. Vite builds `frontend/` into root `dist`; `vercel.json` configures both root `api/` Function entrypoints with a 30-second maximum duration. This single-project layout preserves same-origin routes.
 
-Deployment checklist:
+Checklist for any future owner-approved Vercel deployment:
 
-1. Sync the desired Classroom repository commit into the personal fork connected to Vercel; verify the deployed commit before testing. This local refactor is not automatically published.
+1. Pick the commit to deploy and verify its hash before testing the resulting deployment.
 2. Confirm Vercel detects Vite, runs `npm run build`, and uses `dist` as the output directory.
 3. In Vercel Project Settings, add `GOOGLE_CLOUD_API_KEY`, `GOOGLE_CLOUD_PROJECT_ID`, and `GOOGLE_TRANSLATE_TLLM_LOCATION` to the required Production/Preview environments. Never use `VITE_*` and never commit or print their values. Environment changes apply only to a new deployment.
 4. Leave `TRANSLATION_GATEWAY_ENABLED` absent or `false` initially. A production Function then returns the sanitized `gateway_disabled` category without calling Google.

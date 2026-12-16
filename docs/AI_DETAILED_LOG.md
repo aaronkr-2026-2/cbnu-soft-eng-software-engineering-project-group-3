@@ -904,3 +904,20 @@ Use the exact entry structure required by the course guide. Add an entry at ever
 - Rejected `--env-file-if-exists`: the app would start without a key and fail only at the first translation.
 
 **Something the AI got wrong that I had to catch:** The AI first tried to push the branch straight to this repository, but Group 11 has no write access here, so the push was refused; I had it fork the repository and open the pull request from the fork. An earlier AI-made patch also added `presentation/` files to the doc-link checker, but those files had already moved to `docs/`, so I dropped that patch.
+
+## Semester closeout — 2026-12-17
+
+**Tool(s) used:** Codex, Git, GitHub CLI and GitHub Actions.
+
+**What I asked for:** Merge and publish the final work, sync the existing personal fork, and retire the Vercel deployment and account after the course.
+
+**What I kept as-is:** TBD - human review required.
+
+**What I changed or rejected, and why:** TBD - human review required. Technical record:
+
+- Reviewed and merged Group 11's PR #33 after `Verify` passed. Both `npm run dev` and `npm run dev:gateway` independently exited with status 1 and the expected setup instructions from a checkout without a local `.env`.
+- Set `git.deploymentEnabled` to `false` in `vercel.json`. The GitHub Actions `Verify` workflow runs checks. Earlier deployments on the personal fork were created by `vercel[bot]`. The [Vercel Git configuration reference](https://vercel.com/docs/project-configuration/git-configuration#turning-off-all-automatic-deployments) documents the setting.
+- Updated the README, project state and hosting guidance for local use. Preserved the course deployment evidence in the repo. Browser access to the Vercel dashboard was unavailable during this change, and the existing site answered HTTP 200 before publication. Dashboard disconnection and account deletion require Vercel access.
+- `npm run check` passed typecheck, lint, all 130 tests, the build and Markdown links. `npm run format:check`, `npm run check:build` and `git diff --check` passed. `npm run test:e2e` passed all 18 mocked Chromium tests once localhost socket access was available. Vite still reports its existing bundle-size warning. These checks used no paid Google requests.
+
+**Something the AI got wrong that I had to catch:** TBD - human review required.

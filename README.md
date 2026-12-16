@@ -2,7 +2,7 @@
 
 Have an English subtitle file but want to watch in another language? Drop in an `.srt`, choose a language, review the translated cues beside the originals, fix anything important, and download a new `.srt` with the original timing.
 
-**Live app:** [srt-translator-tawny.vercel.app](https://srt-translator-tawny.vercel.app)
+**Semester closeout:** Run the translator locally using the instructions below. Automatic Vercel deployments are disabled in the repository configuration.
 
 ![Translator showing a completed two-cue example; mocked text, not a live translation quality sample](docs/assets/translator-light.png)
 
@@ -73,7 +73,7 @@ This project was built with AI coding assistants.
 
 - **Tools:**
   - Claude, for the Week 1 MVP (Sep 2026);
-  - ChatGPT/Codex, for the React port, the gateway, tests and documentation (Sep–Nov 2026);
+  - ChatGPT/Codex, for the React port, the gateway, tests, documentation and semester closeout (Sep–Dec 2026);
   - Claude Code (Claude Opus 5.5), for the architecture document, the audits, later fixes, and the final-presentation slides, speech and code walkthrough (Oct–Dec 2026).
 - **Who did what:** the code, tests and documentation were written with these assistants. The owner:
   - set the goals, requirements and working rules ([AGENTS.md](AGENTS.md), [development rules](docs/DEVELOPMENT_RULES.md));
